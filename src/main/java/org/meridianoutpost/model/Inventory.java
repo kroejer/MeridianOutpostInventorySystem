@@ -1,8 +1,11 @@
 package org.meridianoutpost.model;
 
+import java.util.List;
+
 public class Inventory {
     private Double weight;
     private int itemSlots;
+    private List<Item> items;
 
     public Inventory(Double weight, int itemSlots) throws IllegalArgumentException {
         if (weight > 60) {
@@ -15,5 +18,13 @@ public class Inventory {
             this.weight = weight;
         }
 
+    }
+
+    public Inventory(List<Item> items) {
+        this.items = items;
+    }
+
+    public List<Item> getItems() {
+        return items;
     }
 }
