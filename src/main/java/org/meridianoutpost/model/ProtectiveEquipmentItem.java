@@ -1,0 +1,49 @@
+package org.meridianoutpost.model;
+
+public class ProtectiveEquipmentItem extends Item {
+    private Integer defense;
+    private Integer heatResistance;
+    private Integer coldResistance;
+    private Double oxygenTankCapacity;
+
+    public ProtectiveEquipmentItem(Integer id, String name, String description, Double value, Double weight, ItemType itemType,
+                                   Integer defense, Integer heatResistance, Integer coldResistance, Double oxygenTankCapacity) {
+        super(id, name, description, value, weight, itemType);
+        this.defense = defense;
+        this.heatResistance = heatResistance;
+        this.coldResistance = coldResistance;
+        this.oxygenTankCapacity = oxygenTankCapacity;
+    }
+
+    public Integer getDefense() {
+        return defense;
+    }
+
+    public Integer getHeatResistance() {
+        return heatResistance;
+    }
+
+    public Integer getColdResistance() {
+        return coldResistance;
+    }
+
+    public Double getOxygenTankCapacity() {
+        return oxygenTankCapacity;
+    }
+
+    public void setDefense(Integer defense) {
+        this.defense = defense;
+    }
+
+    public void setHeatResistance(Integer heatResistance) {
+        this.heatResistance = heatResistance;
+    }
+
+    public void setColdResistance(Integer coldResistance) {
+        this.coldResistance = coldResistance;
+    }
+
+    public void setOxygenTankCapacity(Double oxygenTankCapacity) {
+        this.oxygenTankCapacity = oxygenTankCapacity;
+    }
+}

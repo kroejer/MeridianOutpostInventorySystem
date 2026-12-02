@@ -1,0 +1,39 @@
+package org.meridianoutpost.model;
+
+public class MedicalItem extends Item{
+    private Integer healthGain;
+    private Integer energyGain;
+    private Double damageReduction;
+
+    public MedicalItem(Integer id, String name, String description, Double value, Double weight, ItemType itemType, Integer healthGain,
+                       Integer energyGain, Double damageReduction) {
+        super(id, name, description, value, weight, itemType);
+        this.healthGain = healthGain;
+        this.energyGain = energyGain;
+        this.damageReduction = damageReduction;
+    }
+
+    public Integer getHealthGain() {
+        return healthGain;
+    }
+
+    public Integer getEnergyGain() {
+        return energyGain;
+    }
+
+    public Double getDamageReduction() {
+        return damageReduction;
+    }
+
+    public void setHealthGain(Integer healthGain) {
+        this.healthGain = healthGain;
+    }
+
+    public void setEnergyGain(Integer energyGain) {
+        this.energyGain = energyGain;
+    }
+
+    public void setDamageReduction(Double damageReduction) {
+        this.damageReduction = damageReduction;
+    }
+}
