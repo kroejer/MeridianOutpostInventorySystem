@@ -1,26 +1,26 @@
 package org.meridianoutpost.model;
 
 public class EnergyCellsItem extends Item {
-    private Double capacity;
+    private Double energyCapacity;
     private String energyCellType;
 
-    public EnergyCellsItem(Integer id, String name, String description, Double value, Double weight, ItemType itemType, Double capacity,
+    public EnergyCellsItem(Integer id, String name, String description, Double value, Double weight, ItemType itemType, Double energyCapacity,
                            String energyCellType) {
         super(id, name, description, value, weight, itemType);
-        this.capacity = capacity;
+        this.energyCapacity = energyCapacity;
         this.energyCellType = energyCellType;
     }
 
-    public Double getCapacity() {
-        return capacity;
+    public Double getEnergyCapacity() {
+        return energyCapacity;
     }
 
     public String getEnergyCellType() {
         return energyCellType;
     }
 
-    public void setCapacity(Double capacity) {
-        this.capacity = capacity;
+    public void setEnergyCapacity(Double energyCapacity) {
+        this.energyCapacity = energyCapacity;
     }
 
     public void setEnergyCellType(String energyCellType) {

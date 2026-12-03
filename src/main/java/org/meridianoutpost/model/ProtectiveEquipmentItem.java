@@ -5,14 +5,16 @@ public class ProtectiveEquipmentItem extends Item {
     private Integer heatResistance;
     private Integer coldResistance;
     private Double oxygenTankCapacity;
+    private final TechnologyTier techTier;
 
     public ProtectiveEquipmentItem(Integer id, String name, String description, Double value, Double weight, ItemType itemType,
-                                   Integer defense, Integer heatResistance, Integer coldResistance, Double oxygenTankCapacity) {
+                                   Integer defense, Integer heatResistance, Integer coldResistance, Double oxygenTankCapacity, TechnologyTier techTier) {
         super(id, name, description, value, weight, itemType);
         this.defense = defense;
         this.heatResistance = heatResistance;
         this.coldResistance = coldResistance;
         this.oxygenTankCapacity = oxygenTankCapacity;
+        this.techTier = techTier;
     }
 
     public Integer getDefense() {
