@@ -1,6 +1,6 @@
 package org.meridianoutpost.model;
 
-public abstract class Item {
+public class Item {
     private final Integer id;
     private String name;
     private String description;
@@ -10,6 +10,15 @@ public abstract class Item {
 
     public Item(Integer id, String name, String description, Double value, Double weight, ItemType itemType) {
         this.id = id;
+        this.name = name;
+        this.description = description;
+        this.value = value;
+        this.weight = weight;
+        this.itemType = itemType;
+    }
+
+    public Item(String name, String description, Double value, Double weight, ItemType itemType) {
+        this.id = null;
         this.name = name;
         this.description = description;
         this.value = value;
