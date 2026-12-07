@@ -22,4 +22,11 @@ public class SpecialTechItem extends Item {
     public void setResearchPointsRequired(Integer researchPointsRequired) {
         this.researchPointsRequired = researchPointsRequired;
     }
+
+    @Override
+    public String toString() {
+        return super.toString() +
+                ", Technology Tier: " + techTier +
+                ", Research Points Required: " + researchPointsRequired;
+    }
 }

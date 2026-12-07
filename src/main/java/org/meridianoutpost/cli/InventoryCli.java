@@ -1,14 +1,19 @@
 package org.meridianoutpost.cli;
 
+import org.meridianoutpost.model.Item;
 import org.meridianoutpost.model.ItemType;
 import org.meridianoutpost.service.InventoryService;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.Scanner;
 
 public class InventoryCli {
     private final Scanner input;
     private final InventoryService service;
+    private final List<Item> allItemsList = new ArrayList<>();
 
     public InventoryCli(Scanner input, InventoryService service) {
         this.input = input;
@@ -16,17 +21,24 @@ public class InventoryCli {
     }
 
     public void run() {
+        try {
+            addAllItems();
+        } catch (SQLException e) {
+            System.out.println("Error adding items to itemlist: " + e.getMessage());
+        }
         while (true) {
             System.out.println("\n---Inventory Management System---" +
                     "\n1. Show Inventory" +
-                    "\n2. Add Item" +
+                    "\n2. Add Item To Inventory" +
                     "\n3. Remove Item" +
+                    "\n4. Show All Items" +
                     "\n0. Exit");
             try {
                 switch (ask("Choose an option")) {
                     case "1" -> showInventory();
-                    case "2" -> addItem();
-                    //case "3" -> removeItem();
+                    case "2" -> addItemToInventory();
+                    //case "3" -> removeItemFromInventory();
+                    case "4" -> showAllItems(allItemsList);
                     case "0" -> { return; }
                     default -> System.out.println("Invalid option, please try again.");
                 }
@@ -42,22 +54,30 @@ public class InventoryCli {
         }
     }
 
-    public void showInventory() {
+    public void showInventory() throws SQLException {
 
     }
 
-    public void addItem() throws SQLException {
-        String name = ask("Enter item name");
-        String description = ask("Enter item description");
-        Double value = Double.parseDouble(ask("Enter item value"));
-        Double weight = Double.parseDouble(ask("Enter item weight"));
-        String itemType = ask("Enter item type (TOOL, WEAPON, SPECIAL_TECH)");
-        service.addItem(name, description, value, weight, itemType);
-        System.out.println("Item added successfully.");
+    public void addItemToInventory() throws SQLException {
+
     }
 
     private String ask(String prompt) {
         System.out.print(prompt + ": ");
         return input.nextLine().strip();
+    }
+
+    public void addAllItems() throws SQLException {
+        allItemsList.clear();
+        allItemsList.addAll(service.findAllItems());
+    }
+
+    public void showAllItems(List<Item> allItemsList) throws SQLException {
+        if (allItemsList.isEmpty()) {
+            System.out.println("No items found in the item list.");
+        }
+        for (Item item : allItemsList) {
+            System.out.println(item.toString());
+        }
     }
 }

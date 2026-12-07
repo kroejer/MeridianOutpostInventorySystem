@@ -3,14 +3,14 @@ package org.meridianoutpost.model;
 public class ToolItem extends Item {
     private int durability;
     private HandType handType;
-    private final TechnologyTier tier;
+    private final TechnologyTier technologyTier;
 
 
     public ToolItem(Integer id, String name, String description, Double value, Double weight, ItemType itemType, Integer durability, HandType handType, TechnologyTier tier) {
         super(id, name, description, value, weight, itemType);
         this.durability = durability;
         this.handType = handType;
-        this.tier = tier;
+        this.technologyTier = tier;
     }
 
     public int getDurability() {
@@ -21,8 +21,8 @@ public class ToolItem extends Item {
         return handType;
     }
 
-    public TechnologyTier getTier() {
-        return tier;
+    public TechnologyTier getTechnologyTier() {
+        return technologyTier;
     }
 
     public void setDurability(int durability) {
@@ -33,4 +33,11 @@ public class ToolItem extends Item {
         this.handType = handType;
     }
 
+    @Override
+    public String toString() {
+        return super.toString() +
+                ", Durability: " + durability +
+                ", Hand Type: " + handType +
+                ", Technology Tier: " + technologyTier;
+    }
 }

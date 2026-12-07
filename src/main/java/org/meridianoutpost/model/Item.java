@@ -1,6 +1,6 @@
 package org.meridianoutpost.model;
 
-public class Item {
+public abstract class Item {
     private final Integer id;
     private String name;
     private String description;
@@ -70,5 +70,13 @@ public class Item {
         this.itemType = itemType;
     }
 
-
+    @Override
+    public String toString() {
+        return "ID: " + id +
+                ", Name: " + name +
+                ", Description: " + description +
+                ", Value: " + value +
+                ", Weight: " + weight +
+                ", Item Type: " + itemType;
+    }
 }
