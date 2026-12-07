@@ -36,4 +36,10 @@ public class MedicalItem extends Item{
     public void setDamageReduction(Double damageReduction) {
         this.damageReduction = damageReduction;
     }
+
+    @Override
+    public String toString() {
+        return super.toString() + " | Health Gain: " + healthGain + " | Energy Gain: " + energyGain
+                + " | Damage Reduction: " + damageReduction;
+    }
 }

@@ -33,4 +33,8 @@ public class ToolItem extends Item {
         this.handType = handType;
     }
 
+    @Override
+    public String toString() {
+        return super.toString() + " | Durability: " + durability + " | Hand: " + handType + " | Tier: " + tier;
+    }
 }

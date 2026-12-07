@@ -48,4 +48,10 @@ public class ProtectiveEquipmentItem extends Item {
     public void setOxygenTankCapacity(Double oxygenTankCapacity) {
         this.oxygenTankCapacity = oxygenTankCapacity;
     }
+
+    @Override
+    public String toString() {
+        return super.toString() + " | Defense: " + defense + " | Heat Res: " + heatResistance
+                + " | Cold Res: " + coldResistance + " | Oxygen: " + oxygenTankCapacity + " | Tier: " + techTier;
+    }
 }

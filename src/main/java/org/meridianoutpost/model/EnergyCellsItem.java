@@ -26,4 +26,9 @@ public class EnergyCellsItem extends Item {
     public void setEnergyCellType(String energyCellType) {
         this.energyCellType = energyCellType;
     }
+
+    @Override
+    public String toString() {
+        return super.toString() + " | Energy Capacity: " + energyCapacity + " | Cell Type: " + energyCellType;
+    }
 }
