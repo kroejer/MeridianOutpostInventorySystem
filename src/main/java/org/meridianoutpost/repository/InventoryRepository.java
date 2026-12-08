@@ -1,5 +1,6 @@
 package org.meridianoutpost.repository;
 
+import com.mysql.cj.protocol.a.SqlDateValueEncoder;
 import org.meridianoutpost.dal.DatabaseConnection;
 import org.meridianoutpost.model.EnergyCellsItem;
 import org.meridianoutpost.model.HandType;
@@ -23,6 +24,106 @@ import java.util.List;
 import java.util.Map;
 
 public class InventoryRepository {
+
+    public String readItemsHandType(int itemId) throws SQLException {
+        String sql = "SELECT hand_type FROM items WHERE item_id = ?";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, itemId);
+            ResultSet resultSet = statement.executeQuery();
+            if (resultSet.next()) {
+                return resultSet.getString("hand_type");
+            }
+        }
+        return null;
+    }
+
+    public void equipItem(int inventoryId, int slotNumber, int requiredHandType) throws SQLException {
+        String sql = "UPDATE item_in_inventory SET is_equipped = ? WHERE inventory_id = ? AND slot_number = ?";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, requiredHandType);
+            statement.setInt(2, inventoryId);
+            statement.setInt(3, slotNumber);
+            statement.executeUpdate();
+        }
+    }
+
+    public String readItemName(int itemId) throws SQLException {
+        String sql = "SELECT name FROM items WHERE item_id = ?";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, itemId);
+            ResultSet resultSet = statement.executeQuery();
+            if (resultSet.next()) {
+                return resultSet.getString("name");
+            }
+        }
+        return null;
+    }
+
+    public List<Integer> checkIsEquipped(int inventoryId) throws SQLException {
+        List<Integer> equipped = new ArrayList<>();
+        String sql = "SELECT is_equipped FROM item_in_inventory WHERE inventory_id = ?";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, inventoryId);
+            ResultSet resultSet = statement.executeQuery();
+            while (resultSet.next()) {
+                equipped.add(resultSet.getInt("is_equipped"));
+            }
+        }
+        return equipped;
+    }
+
+    public int readItemId(int inventoryId, int slotNumber) throws SQLException {
+        String sql = "SELECT item_id FROM item_in_inventory WHERE inventory_id = ? AND slot_number = ?";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, inventoryId);
+            statement.setInt(2, slotNumber);
+            ResultSet resultSet = statement.executeQuery();
+            if (resultSet.next()) {
+                return resultSet.getInt("item_id");
+            }
+        }
+        return -1;
+    }
+
+    public void removeItemFromInventory(int inventoryId, int slotNumber) throws SQLException {
+        String sql = "DELETE FROM item_in_inventory WHERE inventory_id = ? AND slot_number = ?";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, inventoryId);
+            statement.setInt(2, slotNumber);
+            statement.executeUpdate();
+        }
+    }
+
+    public void remoteItemFromInventory(int inventoryId, int slotNumber, int removeAmount) throws SQLException {
+        String sql = "UPDATE item_in_inventory SET quantity = quantity - ? WHERE inventory_id = ? AND slot_number = ?";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, removeAmount);
+            statement.setInt(2, inventoryId);
+            statement.setInt(3, slotNumber);
+            statement.executeUpdate();
+        }
+    }
+
+    public int getQuantityFromSlot(int inventoryId, int slotNumber) throws SQLException {
+        String sql = "SELECT quantity FROM item_in_inventory WHERE inventory_id = ? AND slot_number = ?";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, inventoryId);
+            statement.setInt(2, slotNumber);
+            ResultSet resultSet = statement.executeQuery();
+            if (resultSet.next()) {
+                return resultSet.getInt("quantity");
+            }
+        }
+        return 0;
+    }
 
     public void addAvailableSlots(int inventoryId, int additionalSlots) throws SQLException {
         String sql = "UPDATE inventory SET unlocked_slots = unlocked_slots + ? WHERE inventory_id = ?";
@@ -69,6 +170,7 @@ public class InventoryRepository {
     }
 
     public void addItemToInventory(int inventoryId, Item item, int quantity, int slotNumber) throws SQLException {
+
         String sql = "INSERT INTO item_in_inventory (inventory_id, item_id, quantity, slot_number) VALUES (?, ?, ?, ?)";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -78,37 +180,6 @@ public class InventoryRepository {
             statement.setInt(4, slotNumber);
             statement.executeUpdate();
         }
-    }
-
-    public List<InventorySlot> getInventorySlots(int inventoryId) throws SQLException {
-        Map<Integer, Item> itemsById = new HashMap<>();
-        for (Item item : getAllItems()) {
-            itemsById.put(item.getId(), item);
-        }
-
-        List<InventorySlot> slots = new ArrayList<>();
-        String sql = "SELECT id, inventory_id, item_id, quantity, slot_number, is_equipped " +
-                "FROM item_in_inventory WHERE inventory_id = ? ORDER BY slot_number ASC, id ASC";
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, inventoryId);
-            try (ResultSet rs = statement.executeQuery()) {
-                while (rs.next()) {
-                    int id = rs.getInt("id");
-                    int invId = rs.getInt("inventory_id");
-                    int itemId = rs.getInt("item_id");
-                    int quantity = rs.getInt("quantity");
-                    Integer slotNumber = rs.getObject("slot_number", Integer.class);
-                    boolean equipped = rs.getBoolean("is_equipped");
-
-                    Item item = itemsById.get(itemId);
-                    if (item != null) {
-                        slots.add(new InventorySlot(id, invId, item, quantity, slotNumber, equipped));
-                    }
-                }
-            }
-        }
-        return slots;
     }
 
     public List<Integer> getUsedSlotNumbers(int inventoryId) throws SQLException {
@@ -148,6 +219,37 @@ public class InventoryRepository {
         }
         throw new SQLException("Item not found with ID: " + id);
     }
+
+    public List<InventorySlot> getInventory(int inventoryId) throws SQLException {
+        List<InventorySlot> items = new ArrayList<>();
+        String sql = "SELECT * FROM item_in_inventory WHERE inventory_id = ? ORDER BY slot_number ASC";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, inventoryId);
+            try (ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    int id = rs.getInt("id");
+                    int inventory_id = rs.getInt("inventory_id");
+                    int item_id = rs.getInt("item_id");
+                    int quantity = rs.getInt("quantity");
+                    int slot_number = rs.getInt("slot_number");
+                    int is_equipped_number = rs.getInt("is_equipped");
+                    boolean is_equipped;
+                    if (is_equipped_number != 0) {
+                        is_equipped = true;
+                    } else {
+                        is_equipped = false;
+                    }
+                    Item item = getItemById(item_id);
+                    InventorySlot slot = new InventorySlot(id, inventory_id, item, quantity, slot_number, is_equipped);
+                    items.add(slot);
+                }
+            }
+        }
+        return items;
+    }
+
+
 
     public List<Item> getAllItems() throws SQLException {
         List<Item> items = new ArrayList<>();

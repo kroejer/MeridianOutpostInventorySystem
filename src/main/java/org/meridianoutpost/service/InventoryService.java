@@ -16,16 +16,73 @@ public class InventoryService {
         this.repository = inventoryRepository;
     }
 
+    public void equipItem(int inventoryId, int slotNumber) throws SQLException {
+        if (isNotEquipable(repository.readItemId(inventoryId, slotNumber))) {
+            System.out.println("Item is not equipable.");
+            return;
+        }
+        int itemId = repository.readItemId(inventoryId, slotNumber);
+        int requiredHandType = readRequiredHandType(itemId);
+        List<Integer> equipped = repository.checkIsEquipped(inventoryId);
+        String itemName = repository.readItemName(itemId);
+        if (equipped.contains(3)) {
+            System.out.println("You are already equipped with a two-handed item.");
+        } else if (requiredHandType == 1 && !equipped.contains(1)) {
+            repository.equipItem(inventoryId, slotNumber, requiredHandType);
+            System.out.println(itemName + " is now equipped in Main Hand");
+        } else if (requiredHandType == 2 && !equipped.contains(2)) {
+            repository.equipItem(inventoryId, slotNumber, requiredHandType);
+            System.out.println(itemName + " is now equipped in Off Hand");
+        } else if (requiredHandType == 3 && !equipped.contains(1) && !equipped.contains(2)) {
+            repository.equipItem(inventoryId, slotNumber, requiredHandType);
+            System.out.println(itemName + " is now equipped in Both Hands");
+        } else {
+            System.out.println("Unable to equip " + itemName);
+        }
+    }
+
+    public boolean isNotEquipable(int itemId) throws SQLException {
+        if (repository.readItemsHandType(itemId) == null) {
+            return true;
+        }
+        return false;
+    }
+
+    public int readRequiredHandType(int itemId) throws SQLException {
+        String handType = repository.readItemsHandType(itemId);
+        if (handType == null) {
+            return 0;
+        }
+        return switch (handType) {
+            case "MAIN_HAND" -> 1;
+            case "OFF_HAND" -> 2;
+            case "TWO_HANDED" -> 3;
+            default -> 0;
+        };
+    }
+
+    public void removeItemFromInventory(int inventoryId, int slotNumber) throws SQLException {
+        repository.removeItemFromInventory(inventoryId, slotNumber);
+    }
+
+    public void removeItemFromInventory(int inventoryId, int slotNumber, int removeAmount) throws SQLException {
+        repository.remoteItemFromInventory(inventoryId, slotNumber, removeAmount);
+    }
+
+    public int getQuantityFromSlot(int inventoryId, int slotNumber) throws SQLException {
+        return repository.getQuantityFromSlot(inventoryId, slotNumber);
+    }
+
+    public List<InventorySlot> showInventory(int inventoryId) throws SQLException {
+        return repository.getInventory(inventoryId);
+    }
+
     public List<Item> getAllItems() throws SQLException {
         return repository.getAllItems();
     }
 
     public Item getItemById(int id) throws SQLException {
         return repository.getItemById(id);
-    }
-
-    public List<InventorySlot> getInventorySlots(int inventoryId) throws SQLException {
-        return repository.getInventorySlots(inventoryId);
     }
 
     public boolean isStackable(int id) throws SQLException {

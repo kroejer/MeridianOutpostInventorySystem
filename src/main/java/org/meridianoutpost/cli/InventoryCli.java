@@ -37,12 +37,12 @@ public class InventoryCli {
                     "\n0. Exit");
             try {
                 switch (ask("Choose an option")) {
-//                    case "1" -> showInventory();  //forstår ikke
+                    case "1" -> showInventory();
                     case "2" -> showAllItems();
                     case "3" -> addItemToInventory();
-//                    case "4" -> removeItemFromInventory();  //kan ikke laves uden at vise inventory
+                    case "4" -> removeItemFromInventory();
                     case "5" -> addAvailableSlots();
-//                    case "6" -> equipItem();   //kan ikke laves uden at vise inventory
+                    case "6" -> equipItem();
                     case "0" -> { return; }
                     default -> System.out.println("Invalid option, please try again.");
                 }
@@ -59,7 +59,12 @@ public class InventoryCli {
     }
 
     private void equipItem() throws SQLException {
+        int inventoryId = Integer.parseInt(ask("Enter inventory ID"));
+        showInventory(inventoryId);
 
+        System.out.println();
+        int slotNumber = Integer.parseInt(ask("Enter slot number to equip item from"));
+        service.equipItem(inventoryId, slotNumber);
     }
 
     private void addAvailableSlots() throws SQLException {
@@ -70,7 +75,20 @@ public class InventoryCli {
     }
 
     private void removeItemFromInventory() throws SQLException {
+        int inventoryId = Integer.parseInt(ask("Enter inventory ID"));
+        showInventory(inventoryId);
 
+        System.out.println();
+        int slotNumber = Integer.parseInt(ask("Enter slot number to remove item from"));
+        int quantity = service.getQuantityFromSlot(inventoryId, slotNumber);
+        if (quantity > 1){
+            int removeAmount = Integer.parseInt(ask("Enter quantity to remove (max " + quantity + ")"));
+            service.removeItemFromInventory(inventoryId, slotNumber, removeAmount);
+            System.out.println("Removed " + removeAmount + " items from slot " + slotNumber);
+        } else {
+            service.removeItemFromInventory(inventoryId, slotNumber);
+            System.out.println("Removed item from slot " + slotNumber);
+        }
     }
 
     private void addItemToInventory() throws SQLException {
@@ -96,7 +114,7 @@ public class InventoryCli {
 
     public void showInventory() throws SQLException {
         int inventoryId = Integer.parseInt(ask("Enter inventory ID"));
-        List<InventorySlot> slots = service.getInventorySlots(inventoryId);
+        List<InventorySlot> slots = service.showInventory(inventoryId);
 
         System.out.println("\n--- Inventory " + inventoryId + " ---");
         if (slots.isEmpty()) {
@@ -104,13 +122,29 @@ public class InventoryCli {
             return;
         }
 
-        double totalWeight = 0;
         for (InventorySlot slot : slots) {
             System.out.println(slot);
-            totalWeight += slot.getTotalWeight();
         }
-        System.out.printf("Total slots used: %d | Total weight: %.2f kg%n", slots.size(), totalWeight);
+        System.out.printf("Total slots used: " + slots.size() + " / " + service.readUnlockedSlots(inventoryId) + " | Total weight: " + service.readInventoryWeight(inventoryId) + " kg");
+        System.out.println();
     }
+
+    public void showInventory(int inventoryId) throws SQLException {
+        List<InventorySlot> slots = service.showInventory(inventoryId);
+
+        System.out.println("\n--- Inventory " + inventoryId + " ---");
+        if (slots.isEmpty()) {
+            System.out.println("Inventory is empty.");
+            return;
+        }
+
+        for (InventorySlot slot : slots) {
+            System.out.println(slot);
+        }
+        System.out.printf("Total slots used: " + slots.size() + " | Total weight: " + service.readInventoryWeight(inventoryId) + " kg");
+        System.out.println();
+    }
+
 
     public void showAllItems() {
         System.out.println("\n--- All Items ---");
