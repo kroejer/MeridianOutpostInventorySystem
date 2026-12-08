@@ -1,5 +1,6 @@
 package org.meridianoutpost.cli;
 
+import org.meridianoutpost.model.InventorySlot;
 import org.meridianoutpost.model.Item;
 import org.meridianoutpost.service.InventoryService;
 
@@ -12,7 +13,6 @@ public class InventoryCli {
     private final Scanner input;
     private final InventoryService service;
     private final List<Item> items = new ArrayList<>();
-    private final List<Item> inventory = new ArrayList<>();
 
     public InventoryCli(Scanner input, InventoryService service) {
         this.input = input;
@@ -31,14 +31,18 @@ public class InventoryCli {
                     "\n1. Show Inventory" +
                     "\n2. Show All Items" +
                     "\n3. Add Item To Inventory" +
-                    "\n4. Remove Item" +
+                    "\n4. Remove Item From Inventory" +
+                    "\n5. Add available slots" +
+                    "\n6. Equip Item" +
                     "\n0. Exit");
             try {
                 switch (ask("Choose an option")) {
-                    case "1" -> showInventory();
+//                    case "1" -> showInventory();  //forstår ikke
                     case "2" -> showAllItems();
                     case "3" -> addItemToInventory();
-//                    case "4" -> removeItem();
+//                    case "4" -> removeItemFromInventory();  //kan ikke laves uden at vise inventory
+                    case "5" -> addAvailableSlots();
+//                    case "6" -> equipItem();   //kan ikke laves uden at vise inventory
                     case "0" -> { return; }
                     default -> System.out.println("Invalid option, please try again.");
                 }
@@ -54,6 +58,21 @@ public class InventoryCli {
         }
     }
 
+    private void equipItem() throws SQLException {
+
+    }
+
+    private void addAvailableSlots() throws SQLException {
+        int inventoryId = Integer.parseInt(ask("Enter inventory ID"));
+        int additionalSlots = Integer.parseInt(ask("Enter number of additional slots to add"));
+        service.addAvailableSlots(inventoryId, additionalSlots);
+        System.out.println("Added " + additionalSlots + " slots to inventory " + inventoryId);
+    }
+
+    private void removeItemFromInventory() throws SQLException {
+
+    }
+
     private void addItemToInventory() throws SQLException {
         showAllItems();
         if (items.isEmpty()) {
@@ -64,32 +83,33 @@ public class InventoryCli {
         Item item = service.getItemById(itemId);
 
         int quantity;
-        if (item.isStackable()){
-            quantity = Integer.parseInt(ask("Enter quantity (max " + item.getMaxStackable() + ")"));
+        if (service.isStackable(itemId)){
+            quantity = Integer.parseInt(ask("Enter quantity (max " + service.readStackableAmount(itemId) + ")"));
         } else {
             quantity = 1;
         }
 
-        Item addedItem = service.addItemToInventory(item, quantity);
-        System.out.println("Added " + quantity + "x " + addedItem.getName() + " to inventory.");
+        int inventoryId = Integer.parseInt(ask("Enter inventory ID"));
+        service.addItemToInventory(inventoryId, item, quantity);
+        System.out.println("Added " + quantity + "x " + item.getName() + " to inventory.");
     }
 
+    public void showInventory() throws SQLException {
+        int inventoryId = Integer.parseInt(ask("Enter inventory ID"));
+        List<InventorySlot> slots = service.getInventorySlots(inventoryId);
 
-    public void showInventory() {
-        System.out.println("\n--- Inventory ---");
-        if (inventory.isEmpty()) {
-            System.out.println("Your inventory is empty.");
+        System.out.println("\n--- Inventory " + inventoryId + " ---");
+        if (slots.isEmpty()) {
+            System.out.println("Inventory is empty.");
             return;
         }
 
         double totalWeight = 0;
-        for (Item item : inventory) {
-            System.out.println(item);
-            if (item.getWeight() != null) {
-                totalWeight += item.getWeight();
-            }
+        for (InventorySlot slot : slots) {
+            System.out.println(slot);
+            totalWeight += slot.getTotalWeight();
         }
-        System.out.printf("Total items: %d | Total weight: %.2f kg%n", inventory.size(), totalWeight);
+        System.out.printf("Total slots used: %d | Total weight: %.2f kg%n", slots.size(), totalWeight);
     }
 
     public void showAllItems() {
