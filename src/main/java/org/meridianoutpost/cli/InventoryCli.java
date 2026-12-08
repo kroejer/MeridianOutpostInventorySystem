@@ -30,14 +30,14 @@ public class InventoryCli {
             System.out.println("\n---Inventory Management System---" +
                     "\n1. Show Inventory" +
                     "\n2. Show All Items" +
-                    "\n3. Add Item" +
+                    "\n3. Add Item To Inventory" +
                     "\n4. Remove Item" +
                     "\n0. Exit");
             try {
                 switch (ask("Choose an option")) {
                     case "1" -> showInventory();
                     case "2" -> showAllItems();
-                    case "3" -> addItem();
+                    case "3" -> addItemToInventory();
 //                    case "4" -> removeItem();
                     case "0" -> { return; }
                     default -> System.out.println("Invalid option, please try again.");
@@ -53,6 +53,27 @@ public class InventoryCli {
             }
         }
     }
+
+    private void addItemToInventory() throws SQLException {
+        showAllItems();
+        if (items.isEmpty()) {
+            return;
+        }
+
+        int itemId = Integer.parseInt(ask("Enter item ID to add"));
+        Item item = service.getItemById(itemId);
+
+        int quantity;
+        if (item.isStackable()){
+            quantity = Integer.parseInt(ask("Enter quantity (max " + item.getMaxStackable() + ")"));
+        } else {
+            quantity = 1;
+        }
+
+        Item addedItem = service.addItemToInventory(item, quantity);
+        System.out.println("Added " + quantity + "x " + addedItem.getName() + " to inventory.");
+    }
+
 
     public void showInventory() {
         System.out.println("\n--- Inventory ---");
@@ -81,16 +102,6 @@ public class InventoryCli {
         for (Item item : items) {
             System.out.println(item);
         }
-    }
-
-    public void addItem() throws SQLException {
-        String name = ask("Enter item name");
-        String description = ask("Enter item description");
-        Double value = Double.parseDouble(ask("Enter item value"));
-        Double weight = Double.parseDouble(ask("Enter item weight"));
-        String itemType = ask("Enter item type (TOOL, WEAPON, SPECIAL_TECH)");
-        service.addItem(name, description, value, weight, itemType);
-        System.out.println("Item added successfully.");
     }
 
     private String ask(String prompt) {

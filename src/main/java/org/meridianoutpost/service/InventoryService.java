@@ -13,11 +13,11 @@ public class InventoryService {
         this.repository = inventoryRepository;
     }
 
-    public void addItem(String name, String description, Double value, Double weight, String itemType) throws SQLException {
-        repository.addItem(name, description, value, weight, itemType);
-    }
-
     public List<Item> getAllItems() throws SQLException {
         return repository.getAllItems();
+    }
+
+    public Item getItemById(int id) throws SQLException {
+        return repository.getItemById(id);
     }
 }

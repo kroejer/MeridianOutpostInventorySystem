@@ -20,17 +20,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class InventoryRepository {
-    public void addItem(String name, String description, Double value, Double weight, String itemType) throws SQLException {
-        String sql = "INSERT INTO items (name, description, value, weight, item_type) VALUES (?, ?, ?, ?, ?)";
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, name);
-            statement.setString(2, description);
-            statement.setDouble(3, value);
-            statement.setDouble(4, weight);
-            statement.setString(5, itemType);
-            statement.executeUpdate();
+
+    public Item getItemById(int id) throws SQLException {
+        for (Item item : getAllItems()) {
+            if (item.getId() != null && item.getId() == id) {
+                return item;
+            }
         }
+        throw new SQLException("Item not found with ID: " + id);
     }
 
     public List<Item> getAllItems() throws SQLException {
@@ -124,61 +121,8 @@ public class InventoryRepository {
                 }
 
             }
-
-//            while (rs.next()) {
-//                items.add(mapRowToItem(rs));
-//            }
         }
-
         return items;
-    }
-
-    private Item mapRowToItem(ResultSet rs) throws SQLException {
-        int id = rs.getInt("item_id");
-        String name = rs.getString("name");
-        String description = rs.getString("description");
-        double value = rs.getDouble("value");
-        double weight = rs.getDouble("weight");
-        ItemType itemType = ItemType.valueOf(rs.getString("item_type"));
-
-        return switch (itemType) {
-            case TOOL -> new ToolItem(
-                    id, name, description, value, weight, itemType,
-                    rs.getInt("durability"),
-                    parseHandType(rs.getString("hand_type")),
-                    parseTechnologyTier(rs.getString("technology_tier"))
-            );
-            case PROTECTIVEEQUIPMENT -> new ProtectiveEquipmentItem(
-                    id, name, description, value, weight, itemType,
-                    rs.getInt("defense"),
-                    rs.getInt("heat_resistance"),
-                    rs.getInt("cold_resistance"),
-                    rs.getDouble("oxygen_tank_capacity"),
-                    parseTechnologyTier(rs.getString("technology_tier"))
-            );
-            case ENERGYCELLS -> new EnergyCellsItem(
-                    id, name, description, value, weight, itemType,
-                    rs.getDouble("energy_capacity"),
-                    rs.getString("energy_cell_type")
-            );
-            case MEDICALSUPPLIES -> new MedicalItem(
-                    id, name, description, value, weight, itemType,
-                    rs.getInt("health_gain"),
-                    rs.getInt("energy_gain"),
-                    rs.getDouble("damage_reduction")
-            );
-            case SPECIALTECHITEM -> new SpecialTechItem(
-                    id, name, description, value, weight, itemType,
-                    parseTechnologyTier(rs.getString("technology_tier")),
-                    rs.getInt("research_points_required")
-            );
-            case WEAPON -> new WeaponItem(
-                    id, name, description, value, weight, itemType,
-                    parseHandType(rs.getString("hand_type")),
-                    rs.getInt("damage"),
-                    rs.getInt("energy_cells_capacity")
-            );
-        };
     }
 
     private HandType parseHandType(String value) {
