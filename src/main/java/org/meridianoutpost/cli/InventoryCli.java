@@ -34,6 +34,7 @@ public class InventoryCli {
                     "\n4. Remove Item From Inventory" +
                     "\n5. Add available slots" +
                     "\n6. Equip Item" +
+                    "\n7. Show equiped items" +
                     "\n0. Exit");
             try {
                 switch (ask("Choose an option")) {

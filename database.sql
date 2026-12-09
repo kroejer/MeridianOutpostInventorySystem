@@ -48,6 +48,8 @@ CREATE TABLE IF NOT EXISTS item_in_inventory (
 
 -- Seed data: 5 items af hver type
 
+
+
 -- 1. TOOL
 INSERT INTO items (name, description, value, weight, item_type, max_stackable, durability, hand_type, technology_tier) VALUES
     ('Utility Wrench', 'Standard alloy wrench for basic outpost maintenance.', 25.00, 1.20, 'TOOL', 1, 100, 'MAIN_HAND', 'TIER1'),

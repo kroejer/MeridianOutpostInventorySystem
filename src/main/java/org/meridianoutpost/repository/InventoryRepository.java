@@ -167,7 +167,6 @@ public class InventoryRepository {
     }
 
     public void addItemToInventory(int inventoryId, Item item, int quantity, int slotNumber) throws SQLException {
-
         String sql = "INSERT INTO item_in_inventory (inventory_id, item_id, quantity, slot_number) VALUES (?, ?, ?, ?)";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
