@@ -1,6 +1,6 @@
 package org.meridianoutpost.cli;
 
-import org.meridianoutpost.model.InventorySlot;
+import org.meridianoutpost.model.InventoryItem;
 import org.meridianoutpost.model.Item;
 import org.meridianoutpost.service.InventoryService;
 
@@ -114,7 +114,7 @@ public class InventoryCli {
 
     public void showInventory() throws SQLException {
         int inventoryId = Integer.parseInt(ask("Enter inventory ID"));
-        List<InventorySlot> slots = service.showInventory(inventoryId);
+        List<InventoryItem> slots = service.showInventory(inventoryId);
 
         System.out.println("\n--- Inventory " + inventoryId + " ---");
         if (slots.isEmpty()) {
@@ -122,7 +122,7 @@ public class InventoryCli {
             return;
         }
 
-        for (InventorySlot slot : slots) {
+        for (InventoryItem slot : slots) {
             System.out.println(slot);
         }
         System.out.printf("Total slots used: " + slots.size() + " / " + service.readUnlockedSlots(inventoryId) + " | Total weight: " + service.readInventoryWeight(inventoryId) + " kg");
@@ -130,7 +130,7 @@ public class InventoryCli {
     }
 
     public void showInventory(int inventoryId) throws SQLException {
-        List<InventorySlot> slots = service.showInventory(inventoryId);
+        List<InventoryItem> slots = service.showInventory(inventoryId);
 
         System.out.println("\n--- Inventory " + inventoryId + " ---");
         if (slots.isEmpty()) {
@@ -138,7 +138,7 @@ public class InventoryCli {
             return;
         }
 
-        for (InventorySlot slot : slots) {
+        for (InventoryItem slot : slots) {
             System.out.println(slot);
         }
         System.out.printf("Total slots used: " + slots.size() + " | Total weight: " + service.readInventoryWeight(inventoryId) + " kg");

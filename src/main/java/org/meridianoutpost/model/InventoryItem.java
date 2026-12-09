@@ -1,6 +1,6 @@
 package org.meridianoutpost.model;
 
-public class InventorySlot {
+public class InventoryItem {
     private final Integer id;
     private final Integer inventoryId;
     private Item item;
@@ -8,7 +8,7 @@ public class InventorySlot {
     private Integer slotNumber;
     private boolean equipped;
 
-    public InventorySlot(Integer id, Integer inventoryId, Item item, int quantity, Integer slotNumber, boolean equipped) {
+    public InventoryItem(Integer id, Integer inventoryId, Item item, int quantity, Integer slotNumber, boolean equipped) {
         if (item == null) {
             throw new IllegalArgumentException("Item må ikke være null.");
         }
@@ -23,11 +23,11 @@ public class InventorySlot {
         this.equipped = equipped;
     }
 
-    public InventorySlot(Integer inventoryId, Item item, int quantity, Integer slotNumber, boolean equipped) {
+    public InventoryItem(Integer inventoryId, Item item, int quantity, Integer slotNumber, boolean equipped) {
         this(null, inventoryId, item, quantity, slotNumber, equipped);
     }
 
-    public InventorySlot(Integer inventoryId, Item item, Integer slotNumber) {
+    public InventoryItem(Integer inventoryId, Item item, Integer slotNumber) {
         this(null, inventoryId, item, 1, slotNumber, false);
     }
 

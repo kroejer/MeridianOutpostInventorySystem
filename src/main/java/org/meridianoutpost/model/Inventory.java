@@ -11,9 +11,9 @@ public class Inventory {
     private String name;
     private Double maxWeight;
     private int maxSlots;
-    private final List<InventorySlot> slots;
+    private final List<InventoryItem> slots;
 
-    public Inventory(Integer id, String name, Double maxWeight, int maxSlots, List<InventorySlot> slots) {
+    public Inventory(Integer id, String name, Double maxWeight, int maxSlots, List<InventoryItem> slots) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Inventory-navn skal udfyldes.");
         }
@@ -55,7 +55,7 @@ public class Inventory {
         return maxSlots;
     }
 
-    public List<InventorySlot> getSlots() {
+    public List<InventoryItem> getSlots() {
         return slots;
     }
 
@@ -82,7 +82,7 @@ public class Inventory {
 
     public double getCurrentWeight() {
         double totalWeight = 0.0;
-        for (InventorySlot slot : slots) {
+        for (InventoryItem slot : slots) {
             totalWeight += slot.getTotalWeight();
         }
         return totalWeight;
@@ -92,7 +92,7 @@ public class Inventory {
         return slots.size();
     }
 
-    public void addSlot(InventorySlot slot) {
+    public void addSlot(InventoryItem slot) {
         if (slot == null) {
             throw new IllegalArgumentException("Slot må ikke være null.");
         }
@@ -105,7 +105,7 @@ public class Inventory {
         slots.add(slot);
     }
 
-    public boolean removeSlot(InventorySlot slot) {
+    public boolean removeSlot(InventoryItem slot) {
         return slots.remove(slot);
     }
 
