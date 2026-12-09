@@ -18,5 +18,21 @@ public class InventoryService {
         return repository.findAllItems();
     }
 
+    public Item addItemToInventory(int id) throws SQLException {
+        if (repository.findItemById(id) != null) {
+            return repository.findItemById(id);
+        }
+        throw new SQLException("Item not found.");
+    }
+
+    public int removeItemFromInventory(int id) throws SQLException {
+        if (repository.findItemById(id) != null) {
+            int rowsAffected = repository.removeItemFromInventory(id);
+            return rowsAffected;
+        } else {
+            throw new SQLException("Item not found.");
+        }
+    }
+
 
 }
