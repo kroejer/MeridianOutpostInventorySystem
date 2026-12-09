@@ -5,9 +5,10 @@ CREATE TABLE IF NOT EXISTS items (
     item_id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(50) NOT NULL,
     description VARCHAR(100) NOT NULL,
-    value INT NOT NULL,
+    value DEC(10,2) NOT NULL,
     weight DEC(5,2) NOT NULL,
     item_type VARCHAR(50) NOT NULL,
+    max_stackable INT NOT NULL DEFAULT 1,
     durability INT,
     hand_type VARCHAR(50),
     technology_tier VARCHAR(50),
@@ -22,50 +23,85 @@ CREATE TABLE IF NOT EXISTS items (
     damage_reduction DEC(5,2),
     research_points_required INT,
     damage INT,
-    energy_cells_capacity INT
+    energy_cells_capacity INT,
+    CHECK (max_stackable > 0)
     );
 
-INSERT INTO items (name, description, value, weight, item_type, durability, hand_type, technology_tier, defense, heat_resistance, cold_resistance,
-                   oxygen_tank_capacity, energy_capacity, energy_cell_type, health_gain, energy_gain, damage_reduction, research_points_required,
-                   damage, energy_cells_capacity) VALUES
-    ('Flashlight', 'Bright hand-held light for dark passages.', 120, 0.80, 'TOOL', 100, 'MAIN_HAND', 'TIER1', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-    ('Glowstick', 'Single-use chemical light stick.', 25, 0.20, 'TOOL', 20, 'MAIN_HAND', 'TIER1', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-    ('Flare', 'High-visibility emergency signal with heat output.', 75, 0.50, 'TOOL', 30, 'OFF_HAND', 'TIER1', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-    ('Plasma cutter', 'Precision cutting tool for metal and alloys.', 950, 3.20, 'TOOL', 180, 'TWO_HANDED', 'TIER3', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-    ('Repair tool', 'Portable kit for field repairs and maintenance.', 450, 2.10, 'TOOL', 150, 'MAIN_HAND', 'TIER2', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-    ('Jetpack', 'Compact thruster pack for short flight bursts.', 2200, 12.50, 'TOOL', 240, 'OFF_HAND', 'TIER4', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-
-    ('Exosuit', 'Reinforced full-body suit for hazardous operations.', 3200, 18.00, 'PROTECTIVEEQUIPMENT', NULL, NULL, 'TIER4', 80, 65, 65, 45.00, NULL, NULL,(NULL),(NULL),(NULL),(NULL),(NULL),(NULL)),
-    ('Boots', 'Armored boots with magnetic soles.', 650, 2.40, 'PROTECTIVEEQUIPMENT', null null null null null null null null null null null null null null null null null null(null),(null),(null),(null),(null),(null))
-    ('Helmet', 'Sealed helmet with visor and communication support.', 900, 1.80, 'PROTECTIVEEQUIPMENT', NULL, NULL, 'TIER3', 45, 40, 40, 8.00, NULL, NULL, NULL, NULL,
-    ('Gloves', 'Insulated gloves for heat and impact protection.', 380, 0.60,
-
-    ('Bandages', 'Sterile bandages for closing minor wounds.', 40, 0.15, 'MEDICALSUPPLIES', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 25, 0, 0.05, NULL, NULL, NULL),
-    ('Healing gel', 'Regenerative gel for rapid tissue recovery.', 180, 0.30, 'MEDICALSUPPLIES', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 50, 5, 0.10, NULL, NULL, NULL),
-    ('Energy pills', 'Stimulant pills that restore stamina and energy.', 150, 0.10, 'MEDICALSUPPLIES', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 10, 40, 0.00, NULL, NULL, NULL),
-    ('Slurp juice', 'Restorative drink that improves health and vitality.', 220, 0.50, 'MEDICALSUPPLIES', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 40, 25, 0.15, NULL, NULL, NULL),
-
-    ('Weapon power cells', 'High-output cells for weapons and drones.', 320, 0.60, 'ENERGYCELLS', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 120.00, 'WEAPON', NULL, NULL, NULL, NULL, NULL, NULL),
-    ('Spaceship fuel cells', 'Heavy fuel cells for spacecraft propulsion.', 1800, 8.50, 'ENERGYCELLS', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 500.00, 'SPACESHIP', NULL, NULL, NULL, NULL, NULL, NULL),
-    ('Tool energy cells', 'Rechargeable cells for portable tools.', 180, 0.40, 'ENERGYCELLS', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 80.00, 'TOOL', NULL, NULL, NULL, NULL, NULL, NULL),
-    ('Suit energy cells', 'Compact cells for powered protective suits.', 480, 1.20, 'ENERGYCELLS', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 160.00, 'SUIT', NULL, NULL, NULL, NULL, NULL, NULL),
-
-    ('Planet scanner', 'Maps resources and atmospheric hazards on nearby planets.', 2600, 4.50, 'SPECIALTECHNOLOGY', NULL, NULL, 'TIER4', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 500, NULL, NULL),
-    ('Portable Fusion reactor', 'Compact fusion reactor for off-grid power generation.', 8500, 25.00, 'SPECIALTECHNOLOGY', NULL, NULL, 'TIER5', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1200, NULL, NULL),
-    ('Drone', 'Remote reconnaissance drone with basic autonomous routing.', 1900, 2.20, 'SPECIALTECHNOLOGY', NULL, NULL, 'TIER3', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 350, NULL, NULL),
-
-    ('Pistol', 'Compact sidearm for close-range defense.', 600, 1.10, 'WEAPON', NULL, 'MAIN_HAND', 'TIER2', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 25, 12),
-    ('Assault Rifle', 'Automatic rifle for sustained combat engagements.', 1600, 4.20, 'WEAPON', NULL, 'TWO_HANDED', 'TIER3', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 42, 30),
-    ('Shotgun', 'Wide-spread weapon effective at short range.', 1250, 3.80, 'WEAPON', NULL, 'TWO_HANDED', 'TIER3', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 55, 8);
-
-
 CREATE TABLE IF NOT EXISTS inventory (
-    id INT PRIMARY KEY AUTO_INCREMENT
-
-);
+    inventory_id INT PRIMARY KEY AUTO_INCREMENT,
+    current_weight DEC(5,2) NOT NULL DEFAULT 0.00,
+    max_weight DEC(5,2) NOT NULL DEFAULT 60.00,
+    unlocked_slots INT NOT NULL DEFAULT 40
+    );
 
 CREATE TABLE IF NOT EXISTS item_in_inventory (
     id INT PRIMARY KEY AUTO_INCREMENT,
     inventory_id INT NOT NULL,
-    item_id INT NOT NULL
-);
+    item_id INT NOT NULL,
+    quantity INT NOT NULL DEFAULT 1,
+    slot_number INT,
+    is_equipped BOOLEAN NOT NULL DEFAULT FALSE,
+    CHECK (quantity > 0),
+    FOREIGN KEY (inventory_id) REFERENCES inventory(inventory_id) ON DELETE CASCADE,
+    FOREIGN KEY (item_id) REFERENCES items(item_id) ON DELETE CASCADE
+    );
+
+-- Seed data: 5 items af hver type
+
+
+-- 1. TOOL
+INSERT INTO items (name, description, value, weight, item_type, max_stackable, durability, hand_type, technology_tier)
+VALUES
+    ('Utility Wrench', 'Standard alloy wrench for basic outpost maintenance.', 25.00, 1.20, 'TOOL', 1, 100, 'MAIN_HAND', 'TIER1'),
+    ('Plasma Torch', 'Compact high-heat cutter for hull repairs and salvage.', 140.00, 2.50, 'TOOL', 1, 150, 'MAIN_HAND', 'TIER2'),
+    ('Mineral Scanner', 'Handheld scanner that detects subterranean ore veins.', 280.00, 1.40, 'TOOL', 1, 200, 'OFF_HAND', 'TIER3'),
+    ('Laser Mining Drill', 'Heavy-duty rotary laser drill for dense asteroid rock.', 520.00, 6.80, 'TOOL', 1, 250, 'TWO_HANDED', 'TIER4'),
+    ('Quantum Fabricator', 'Portable molecular assembler for rapid field repairs.', 950.00, 3.60, 'TOOL', 1, 300, 'TWO_HANDED', 'TIER5');
+
+-- 2. PROTECTIVEEQUIPMENT
+INSERT INTO items (name, description, value, weight, item_type, max_stackable, defense, heat_resistance, cold_resistance, oxygen_tank_capacity, technology_tier)
+VALUES
+    ('Outpost Work Vest', 'Reinforced utility vest offering light impact protection.', 85.00, 3.50, 'PROTECTIVEEQUIPMENT', 1, 15, 10, 15, 0.00, 'TIER1'),
+    ('Thermal Explorer Suit', 'Insulated surface suit built for frozen frontier sectors.', 260.00, 7.20, 'PROTECTIVEEQUIPMENT', 1, 30, 20, 65, 120.00, 'TIER2'),
+    ('Volcanic Hazard Rig', 'Heat-shielded armor designed for geothermal mining zones.', 480.00, 9.50, 'PROTECTIVEEQUIPMENT', 1, 45, 80, 25, 180.00, 'TIER3'),
+    ('Deep-Space EVA Armor', 'Pressurized composite suit with extended oxygen reserves.', 790.00, 11.40, 'PROTECTIVEEQUIPMENT', 1, 65, 55, 75, 360.00, 'TIER4'),
+    ('Aegis Exo-Frame', 'Powered meridian combat suit with adaptive plating.', 1450.00, 14.00, 'PROTECTIVEEQUIPMENT', 1, 95, 85, 85, 500.00, 'TIER5');
+
+-- 3. ENERGYCELLS
+INSERT INTO items (name, description, value, weight, item_type, max_stackable, energy_capacity, energy_cell_type)
+VALUES
+    ('Standard Lithium Cell', 'Reliable low-output battery for tools and lanterns.', 15.00, 0.30, 'ENERGYCELLS', 20, 50.00, 'Lithium'),
+    ('High-Capacity Ion Cell', 'Rechargeable power cell suited for scanners and sidearms.', 45.00, 0.45, 'ENERGYCELLS', 15, 120.00, 'Ion'),
+    ('Plasma Fuel Cartridge', 'Pressurized plasma container for heavy torches and rifles.', 95.00, 0.80, 'ENERGYCELLS', 10, 250.00, 'Plasma'),
+    ('Cryo-Capacitor Core', 'Supercooled energy core delivering stable high voltage.', 210.00, 1.25, 'ENERGYCELLS', 5, 500.00, 'Cryo'),
+    ('Zero-Point Microcell', 'Experimental meridian cell with massive energy density.', 490.00, 0.90, 'ENERGYCELLS', 5, 950.00, 'Quantum');
+
+-- 4. MEDICALSUPPLIES
+INSERT INTO items (name, description, value, weight, item_type, max_stackable, health_gain, energy_gain, damage_reduction)
+VALUES
+    ('Field Bandage', 'Sterile adhesive dressing for minor cuts and burns.', 12.00, 0.15, 'MEDICALSUPPLIES', 20, 20, 0, 0.00),
+    ('Adrenaline Injector', 'Fast-acting stimulant that restores stamina in combat.', 35.00, 0.20, 'MEDICALSUPPLIES', 10, 10, 45, 5.00),
+    ('Trauma Medkit', 'Complete emergency kit for treating severe field wounds.', 80.00, 0.90, 'MEDICALSUPPLIES', 5, 65, 15, 10.00),
+    ('Nano-Repair Gel', 'Bio-active gel that rapidly seals tissue and numbs pain.', 165.00, 0.40, 'MEDICALSUPPLIES', 10, 90, 20, 20.00),
+    ('Combat Bio-Shield', 'Advanced serum boosting regeneration and pain resistance.', 290.00, 0.35, 'MEDICALSUPPLIES', 5, 50, 40, 35.00);
+
+-- 5. SPECIALTECHITEM
+INSERT INTO items (name, description, value, weight, item_type, max_stackable, technology_tier, research_points_required)
+VALUES
+    ('Signal Relay Beacon', 'Deployable transponder that extends outpost comms range.', 110.00, 1.80, 'SPECIALTECHITEM', 1, 'TIER1', 50),
+    ('Atmospheric Analyzer', 'Sensor module measuring air toxicity and spore density.', 240.00, 1.50, 'SPECIALTECHITEM', 1, 'TIER2', 120),
+    ('Holo-Map Projector', 'Compact tactical unit projecting 3D terrain topology.', 430.00, 1.10, 'SPECIALTECHITEM', 1, 'TIER3', 250),
+    ('Stealth Cloak Module', 'Light-bending emitter that masks heat and visual profile.', 880.00, 2.20, 'SPECIALTECHITEM', 1, 'TIER4', 500),
+    ('Subspace Warp Core', 'Prototype meridian beacon enabling instant supply drops.', 1800.00, 5.40, 'SPECIALTECHITEM', 1, 'TIER5', 1000);
+
+-- 6. WEAPON
+INSERT INTO items (name, description, value, weight, item_type, max_stackable, hand_type, damage, energy_cells_capacity)
+VALUES
+    ('Stun Baton', 'Non-lethal shock baton for close-quarters outpost defense.', 60.00, 1.10, 'WEAPON', 1, 'MAIN_HAND', 18, 2),
+    ('Pulse Pistol', 'Lightweight energy sidearm with accurate short-range fire.', 175.00, 1.35, 'WEAPON', 1, 'MAIN_HAND', 32, 6),
+    ('Arc Shield Emitter', 'Off-hand kinetic barrier projector with shock discharge.', 260.00, 2.40, 'WEAPON', 1, 'OFF_HAND', 24, 4),
+    ('Plasma Carbine', 'Versatile automatic rifle firing superheated plasma bolts.', 490.00, 4.20, 'WEAPON', 1, 'TWO_HANDED', 58, 12),
+    ('Railgun Mark IV', 'High-velocity electromagnetic rifle for armored targets.', 1120.00, 7.60, 'WEAPON', 1, 'TWO_HANDED', 115, 8);
+
+------ FIXES
+INSERT INTO inventory (current_weight, max_weight, unlocked_slots) VALUES ( 0.00, 60.00, 40);

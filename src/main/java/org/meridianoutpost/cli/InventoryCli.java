@@ -1,21 +1,20 @@
 package org.meridianoutpost.cli;
 
 import org.meridianoutpost.model.Inventory;
+import org.meridianoutpost.model.InventorySlot;
 import org.meridianoutpost.model.Item;
-import org.meridianoutpost.model.ItemType;
 import org.meridianoutpost.service.InventoryService;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Scanner;
 
 public class InventoryCli {
     private final Scanner input;
     private final InventoryService service;
     private final List<Item> allItemsList = new ArrayList<>();
-    private Inventory inventory = new Inventory();
+    private Inventory inventory;
 
     public InventoryCli(Scanner input, InventoryService service) {
         this.input = input;
@@ -25,8 +24,9 @@ public class InventoryCli {
     public void run() {
         try {
             addAllItems();
+            findInventory();
         } catch (SQLException e) {
-            System.out.println("Error adding items to itemlist: " + e.getMessage());
+            System.out.println("Database error: " + e.getMessage());
         }
         while (true) {
             System.out.println("\n---Inventory Management System---" +
@@ -57,20 +57,24 @@ public class InventoryCli {
     }
 
     public void showInventory() throws SQLException {
-        if (inventory.getItems() == null) {
+        if (inventory == null) {
+            System.out.println("Inventory not found.");
+            return;
+        }
+        if (inventory.getSlots().isEmpty()) {
             System.out.println("Inventory is empty.");
             return;
         }
         System.out.println("Current Inventory:");
-        for (Item item : inventory.getItems()) {
-            System.out.println(item);
+        for (InventorySlot slot : inventory.getSlots()) {
+            System.out.println("Slot " + slot.getSlotNumber() + ": " + slot.getItem().getName() + " (Quantity: " + slot.getQuantity() + ")");
         }
     }
 
     public void addItemToInventory() throws SQLException {
         Integer id = Integer.parseInt(ask("Enter Item ID: "));
         Item item = service.addItemToInventory(id);
-        inventory.addItem(item);
+        inventory.addSlot(new InventorySlot(item, 1, inventory.getUsedSlots() + 1, false));
     }
 
     public void removeItemFromInventory() throws SQLException {
@@ -81,7 +85,7 @@ public class InventoryCli {
         } else {
             System.out.println("Item not found in inventory.");
         }
-        inventory.removeItem(id);
+        //inventory.removeItem(id);
     }
 
     private String ask(String prompt) {
@@ -92,6 +96,13 @@ public class InventoryCli {
     public void addAllItems() throws SQLException {
         allItemsList.clear();
         allItemsList.addAll(service.findAllItems());
+    }
+
+    public void findInventory() throws SQLException {
+        inventory = service.findInventoryById(1);
+        if (inventory == null) {
+            System.out.println("Inventory not found.");
+        }
     }
 
     public void showAllItems(List<Item> allItemsList) throws SQLException {

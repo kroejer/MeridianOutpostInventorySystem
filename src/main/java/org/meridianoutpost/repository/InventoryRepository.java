@@ -12,6 +12,12 @@ import java.util.List;
 
 public class InventoryRepository {
 
+    /**
+     * Henter alle varer fra databasen og opretter den konkrete varetype for hver række.
+     *
+     * @return en liste med alle fundne varer
+     * @throws SQLException hvis databasen ikke kan læses
+     */
     public List<Item> findAllItems() throws SQLException {
         List<Item> items = new ArrayList<>();
         String sql = "SELECT * FROM items";
@@ -105,6 +111,13 @@ public class InventoryRepository {
         return items;
     }
 
+    /**
+     * Henter én vare ud fra dens item-ID og opretter objektet med den rette varetype.
+     *
+     * @param serachedId ID på varen, der skal findes
+     * @return den fundne vare, eller {@code null} hvis varen ikke findes
+     * @throws SQLException hvis databasen ikke kan læses eller varetypen er ugyldig
+     */
     public Item findItemById(int serachedId) throws SQLException {
         String sql = "SELECT * FROM items WHERE item_id = ?";
         try (Connection connection = DatabaseConnection.getConnection();
@@ -201,6 +214,13 @@ public class InventoryRepository {
         return null;
     }
 
+    /**
+     * Fjerner en vare fra inventory-tabellen ud fra dens item-ID.
+     *
+     * @param id ID på varen, der skal fjernes
+     * @return antal rækker, der blev påvirket af operationen
+     * @throws SQLException hvis databasen ikke kan opdatere inventory
+     */
     public int removeItemFromInventory(int id) throws SQLException {
         String sql = "DELETE FROM item_in_inventory WHERE item_id = ?";
         try (Connection connection = DatabaseConnection.getConnection();
@@ -208,6 +228,52 @@ public class InventoryRepository {
             statement.setInt(1, id);
             int rowsAffected = statement.executeUpdate();
             return rowsAffected;
+        }
+    }
+
+    /**
+     * Henter en inventory med dens grundlæggende oplysninger og tilhørende vare-slots.
+     *
+     * @param id ID på inventory, der skal findes
+     * @return den fundne inventory med slots, eller {@code null} hvis den ikke findes eller databasen fejler
+     */
+    public Inventory findInventoryById(int id) throws SQLException {
+        String inventorySql = "SELECT * FROM inventory WHERE inventory_id = ?";
+        Inventory inventory = null;
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(inventorySql)) {
+            statement.setInt(1, id);
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.next()) {
+                    int inventoryId = rs.getInt("inventory_id");
+                    Double currentWeight = rs.getDouble("current_weight");
+                    Double maxWeight = rs.getDouble("max_weight");
+                    int unlockedSlots = rs.getInt("unlocked_slots");
+                    List<InventorySlot> slots = new ArrayList<>();
+                    inventory = new Inventory(inventoryId, currentWeight, maxWeight, unlockedSlots, slots);
+                }
+            }
+        }
+        if (inventory == null) {
+            return null;
+        }
+
+        //Opret item
+        String itemSql = "SELECT * FROM item_in_inventory WHERE inventory_id = ?";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(itemSql)) {
+            statement.setInt(1, id);
+            try (ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    int itemId = rs.getInt("item_id");
+                    Item item = findItemById(itemId);
+                    if (item != null) {
+                        InventorySlot slot = new InventorySlot(item, rs.getInt("quantity"), rs.getInt("slot_number"), rs.getBoolean("is_equipped"));
+                        inventory.addSlot(slot);
+                    }
+                }
+                return inventory;
+            }
         }
     }
 }

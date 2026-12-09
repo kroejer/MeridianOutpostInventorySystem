@@ -1,29 +1,71 @@
 package org.meridianoutpost.model;
 
-import java.sql.SQLException;
-
 public class InventorySlot {
     private Item item;
-    private int maxQuantity;
+    private int quantity;
+    private Integer slotNumber;
+    private boolean equipped;
 
-    public InventorySlot(Item item) throws IllegalArgumentException {
-        this.item = item;
-        if (item instanceof ToolItem || item instanceof ProtectiveEquipmentItem || item instanceof SpecialTechItem || item instanceof WeaponItem) {
-            this.maxQuantity = 1;
-        } else if (item instanceof EnergyCellsItem) {
-            this.maxQuantity = 20;
-        } else if (item instanceof MedicalItem) {
-            this.maxQuantity = 5;
-        } else {
-            throw new IllegalArgumentException("Invalid item type");
+    public InventorySlot(Item item, int quantity, Integer slotNumber, boolean equipped) {
+        if (item == null) {
+            throw new IllegalArgumentException("Item må ikke være null.");
         }
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity skal være større end 0.");
+        }
+        this.item = item;
+        this.quantity = quantity;
+        this.slotNumber = slotNumber;
+        this.equipped = equipped;
     }
 
     public Item getItem() {
         return item;
     }
 
-    public int getMaxQuantity() {
-        return maxQuantity;
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public Integer getSlotNumber() {
+        return slotNumber;
+    }
+
+    public boolean isEquipped() {
+        return equipped;
+    }
+
+    public void setItem(Item item) {
+        if (item == null) {
+            throw new IllegalArgumentException("Item må ikke være null.");
+        }
+        this.item = item;
+    }
+
+    public void setQuantity(int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity skal være større end 0.");
+        }
+        this.quantity = quantity;
+    }
+
+    public void setSlotNumber(Integer slotNumber) {
+        this.slotNumber = slotNumber;
+    }
+
+    public void setEquipped(boolean equipped) {
+        this.equipped = equipped;
+    }
+
+    public double getTotalSlotWeight() {
+        return item.getWeight() == null ? 0.0 : item.getWeight() * quantity;
+    }
+
+    @Override
+    public String toString() {
+        String slotText = slotNumber != null ? "Slot " + slotNumber + ": " : "";
+        String equippedText = equipped ? " [Equipped]" : "";
+        return slotText + item.getName() + " x" + quantity + equippedText
+                + " | Weight: " + String.format("%.2f", getTotalSlotWeight()) + " kg";
     }
 }

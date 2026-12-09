@@ -1,5 +1,6 @@
 package org.meridianoutpost.service;
 
+import org.meridianoutpost.model.Inventory;
 import org.meridianoutpost.model.Item;
 import org.meridianoutpost.model.ItemType;
 import org.meridianoutpost.repository.InventoryRepository;
@@ -18,6 +19,10 @@ public class InventoryService {
         return repository.findAllItems();
     }
 
+    public Inventory findInventoryById(int id) throws SQLException {
+        return repository.findInventoryById(id);
+    }
+
     public Item addItemToInventory(int id) throws SQLException {
         if (repository.findItemById(id) != null) {
             return repository.findItemById(id);
@@ -33,6 +38,7 @@ public class InventoryService {
             throw new SQLException("Item not found.");
         }
     }
+
 
 
 }
