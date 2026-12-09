@@ -35,10 +35,10 @@ INSERT INTO items (name, description, value, weight, item_type, durability, hand
     ('Repair tool', 'Portable kit for field repairs and maintenance.', 450, 2.10, 'TOOL', 150, 'MAIN_HAND', 'TIER2', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
     ('Jetpack', 'Compact thruster pack for short flight bursts.', 2200, 12.50, 'TOOL', 240, 'OFF_HAND', 'TIER4', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
 
-    ('Exosuit', 'Reinforced full-body suit for hazardous operations.', 3200, 18.00, 'PROTECTIVEEQUIPMENT', NULL, NULL, 'TIER4', 80, 65, 65, 45.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-    ('Boots', 'Armored boots with magnetic soles.', 650, 2.40, 'PROTECTIVEEQUIPMENT', NULL, NULL, 'TIER2', 30, 25, 25, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-    ('Helmet', 'Sealed helmet with visor and communication support.', 900, 1.80, 'PROTECTIVEEQUIPMENT', NULL, NULL, 'TIER3', 45, 40, 40, 8.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-    ('Gloves', 'Insulated gloves for heat and impact protection.', 380, 0.60, 'PROTECTIVEEQUIPMENT', NULL, NULL, 'TIER2', 20, 35, 35, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+    ('Exosuit', 'Reinforced full-body suit for hazardous operations.', 3200, 18.00, 'PROTECTIVEEQUIPMENT', NULL, NULL, 'TIER4', 80, 65, 65, 45.00, NULL, NULL,(NULL),(NULL),(NULL),(NULL),(NULL),(NULL)),
+    ('Boots', 'Armored boots with magnetic soles.', 650, 2.40, 'PROTECTIVEEQUIPMENT', null null null null null null null null null null null null null null null null null null(null),(null),(null),(null),(null),(null))
+    ('Helmet', 'Sealed helmet with visor and communication support.', 900, 1.80, 'PROTECTIVEEQUIPMENT', NULL, NULL, 'TIER3', 45, 40, 40, 8.00, NULL, NULL, NULL, NULL,
+    ('Gloves', 'Insulated gloves for heat and impact protection.', 380, 0.60,
 
     ('Bandages', 'Sterile bandages for closing minor wounds.', 40, 0.15, 'MEDICALSUPPLIES', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 25, 0, 0.05, NULL, NULL, NULL),
     ('Healing gel', 'Regenerative gel for rapid tissue recovery.', 180, 0.30, 'MEDICALSUPPLIES', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 50, 5, 0.10, NULL, NULL, NULL),
@@ -66,6 +66,6 @@ CREATE TABLE IF NOT EXISTS inventory (
 
 CREATE TABLE IF NOT EXISTS item_in_inventory (
     id INT PRIMARY KEY AUTO_INCREMENT,
-    FK,
-    FK
+    inventory_id INT NOT NULL,
+    item_id INT NOT NULL
 );
