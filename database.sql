@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS items (
 
 CREATE TABLE IF NOT EXISTS inventory (
     inventory_id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(50) NOT NULL,
+    current_weight DEC(5,2) NOT NULL DEFAULT 0.00,
     max_weight DEC(5,2) NOT NULL DEFAULT 60.00,
     unlocked_slots INT NOT NULL DEFAULT 40
     );
@@ -98,4 +98,4 @@ INSERT INTO items (name, description, value, weight, item_type, max_stackable, h
     ('Railgun Mark IV', 'High-velocity electromagnetic rifle for armored targets.', 1120.00, 7.60, 'WEAPON', 1, 'TWO_HANDED', 115, 8);
 
 ------ FIXES
-INSERT INTO inventory VALUES (1, 'Main Inventory', 60.00, 40);
+INSERT INTO inventory (current_weight, max_weight, unlocked_slots) VALUES ( 0.00, 60.00, 40);

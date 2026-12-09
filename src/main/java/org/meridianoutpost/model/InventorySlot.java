@@ -1,42 +1,22 @@
 package org.meridianoutpost.model;
 
-public class InventoryItem {
-    private final Integer id;
-    private final Integer inventoryId;
+public class InventorySlot {
     private Item item;
     private int quantity;
     private Integer slotNumber;
     private boolean equipped;
 
-    public InventoryItem(Integer id, Integer inventoryId, Item item, int quantity, Integer slotNumber, boolean equipped) {
+    public InventorySlot(Item item, int quantity, Integer slotNumber, boolean equipped) {
         if (item == null) {
             throw new IllegalArgumentException("Item må ikke være null.");
         }
         if (quantity <= 0) {
             throw new IllegalArgumentException("Quantity skal være større end 0.");
         }
-        this.id = id;
-        this.inventoryId = inventoryId;
         this.item = item;
         this.quantity = quantity;
         this.slotNumber = slotNumber;
         this.equipped = equipped;
-    }
-
-    public InventoryItem(Integer inventoryId, Item item, int quantity, Integer slotNumber, boolean equipped) {
-        this(null, inventoryId, item, quantity, slotNumber, equipped);
-    }
-
-    public InventoryItem(Integer inventoryId, Item item, Integer slotNumber) {
-        this(null, inventoryId, item, 1, slotNumber, false);
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public Integer getInventoryId() {
-        return inventoryId;
     }
 
     public Item getItem() {
@@ -77,7 +57,7 @@ public class InventoryItem {
         this.equipped = equipped;
     }
 
-    public double getTotalWeight() {
+    public double getTotalSlotWeight() {
         return item.getWeight() == null ? 0.0 : item.getWeight() * quantity;
     }
 
@@ -86,6 +66,6 @@ public class InventoryItem {
         String slotText = slotNumber != null ? "Slot " + slotNumber + ": " : "";
         String equippedText = equipped ? " [Equipped]" : "";
         return slotText + item.getName() + " x" + quantity + equippedText
-                + " | Weight: " + String.format("%.2f", getTotalWeight()) + " kg";
+                + " | Weight: " + String.format("%.2f", getTotalSlotWeight()) + " kg";
     }
 }

@@ -3,7 +3,7 @@ package org.meridianoutpost.repository;
 import org.meridianoutpost.dal.DatabaseConnection;
 import org.meridianoutpost.model.EnergyCellsItem;
 import org.meridianoutpost.model.HandType;
-import org.meridianoutpost.model.InventoryItem;
+import org.meridianoutpost.model.InventorySlot;
 import org.meridianoutpost.model.Item;
 import org.meridianoutpost.model.ItemType;
 import org.meridianoutpost.model.MedicalItem;
@@ -216,8 +216,8 @@ public class InventoryRepository {
         throw new SQLException("Item not found with ID: " + id);
     }
 
-    public List<InventoryItem> getInventory(int inventoryId) throws SQLException {
-        List<InventoryItem> items = new ArrayList<>();
+    public List<InventorySlot> getInventory(int inventoryId) throws SQLException {
+        List<InventorySlot> items = new ArrayList<>();
         String sql = "SELECT * FROM item_in_inventory WHERE inventory_id = ? ORDER BY slot_number ASC";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -237,7 +237,7 @@ public class InventoryRepository {
                         is_equipped = false;
                     }
                     Item item = getItemById(item_id);
-                    InventoryItem slot = new InventoryItem(id, inventory_id, item, quantity, slot_number, is_equipped);
+                    InventorySlot slot = new InventorySlot(item, quantity, slot_number, is_equipped);
                     items.add(slot);
                 }
             }

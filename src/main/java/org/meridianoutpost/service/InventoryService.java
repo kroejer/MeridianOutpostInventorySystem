@@ -1,6 +1,7 @@
 package org.meridianoutpost.service;
 
-import org.meridianoutpost.model.InventoryItem;
+import org.meridianoutpost.model.Inventory;
+import org.meridianoutpost.model.InventorySlot;
 import org.meridianoutpost.model.Item;
 import org.meridianoutpost.repository.InventoryRepository;
 
@@ -11,6 +12,7 @@ import java.util.Set;
 
 public class InventoryService {
     private final InventoryRepository repository;
+    private Inventory inventory;
 
     public InventoryService(InventoryRepository inventoryRepository) {
         this.repository = inventoryRepository;
@@ -73,7 +75,7 @@ public class InventoryService {
         return repository.getQuantityFromSlot(inventoryId, slotNumber);
     }
 
-    public List<InventoryItem> showInventory(int inventoryId) throws SQLException {
+    public List<InventorySlot> showInventory(int inventoryId) throws SQLException {
         return repository.getInventory(inventoryId);
     }
 
