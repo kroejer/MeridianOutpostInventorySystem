@@ -49,7 +49,6 @@ CREATE TABLE IF NOT EXISTS item_in_inventory (
 -- Seed data: 5 items af hver type
 
 
-
 -- 1. TOOL
 INSERT INTO items (name, description, value, weight, item_type, max_stackable, durability, hand_type, technology_tier) VALUES
     ('Utility Wrench', 'Standard alloy wrench for basic outpost maintenance.', 25.00, 1.20, 'TOOL', 1, 100, 'MAIN_HAND', 'TIER1'),
@@ -97,3 +96,6 @@ INSERT INTO items (name, description, value, weight, item_type, max_stackable, h
     ('Arc Shield Emitter', 'Off-hand kinetic barrier projector with shock discharge.', 260.00, 2.40, 'WEAPON', 1, 'OFF_HAND', 24, 4),
     ('Plasma Carbine', 'Versatile automatic rifle firing superheated plasma bolts.', 490.00, 4.20, 'WEAPON', 1, 'TWO_HANDED', 58, 12),
     ('Railgun Mark IV', 'High-velocity electromagnetic rifle for armored targets.', 1120.00, 7.60, 'WEAPON', 1, 'TWO_HANDED', 115, 8);
+
+------ FIXES
+INSERT INTO inventory VALUES (1, 'Main Inventory', 60.00, 40);

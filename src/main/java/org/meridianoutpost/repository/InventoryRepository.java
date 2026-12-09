@@ -159,7 +159,7 @@ public class InventoryRepository {
             statement.setInt(1, inventoryId);
             try (ResultSet rs = statement.executeQuery()) {
                 if (rs.next()) {
-                    return rs.getInt("total_weight");
+                    return rs.getDouble("total_weight");
                 }
             }
         }
