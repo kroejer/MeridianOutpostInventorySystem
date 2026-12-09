@@ -95,13 +95,13 @@ VALUES
     ('Subspace Warp Core', 'Prototype meridian beacon enabling instant supply drops.', 1800.00, 5.40, 'SPECIALTECHITEM', 1, 'TIER5', 1000);
 
 -- 6. WEAPON
-INSERT INTO items (name, description, value, weight, item_type, max_stackable, hand_type, damage, energy_cells_capacity)
+INSERT INTO items (name, description, value, weight, item_type, max_stackable, hand_type, technology_tier, damage, energy_cells_capacity)
 VALUES
-    ('Stun Baton', 'Non-lethal shock baton for close-quarters outpost defense.', 60.00, 1.10, 'WEAPON', 1, 'MAIN_HAND', 18, 2),
-    ('Pulse Pistol', 'Lightweight energy sidearm with accurate short-range fire.', 175.00, 1.35, 'WEAPON', 1, 'MAIN_HAND', 32, 6),
-    ('Arc Shield Emitter', 'Off-hand kinetic barrier projector with shock discharge.', 260.00, 2.40, 'WEAPON', 1, 'OFF_HAND', 24, 4),
-    ('Plasma Carbine', 'Versatile automatic rifle firing superheated plasma bolts.', 490.00, 4.20, 'WEAPON', 1, 'TWO_HANDED', 58, 12),
-    ('Railgun Mark IV', 'High-velocity electromagnetic rifle for armored targets.', 1120.00, 7.60, 'WEAPON', 1, 'TWO_HANDED', 115, 8);
+    ('Stun Baton', 'Non-lethal shock baton for close-quarters outpost defense.', 60.00, 1.10, 'WEAPON', 1, 'MAIN_HAND', 'TIER1', 18, 2),
+    ('Pulse Pistol', 'Lightweight energy sidearm with accurate short-range fire.', 175.00, 1.35, 'WEAPON', 1, 'MAIN_HAND', 'TIER2', 32, 6),
+    ('Arc Shield Emitter', 'Off-hand kinetic barrier projector with shock discharge.', 260.00, 2.40, 'WEAPON', 1, 'OFF_HAND', 'TIER3', 24, 4),
+    ('Plasma Carbine', 'Versatile automatic rifle firing superheated plasma bolts.', 490.00, 4.20, 'WEAPON', 1, 'TWO_HANDED', 'TIER4', 58, 12),
+    ('Railgun Mark IV', 'High-velocity electromagnetic rifle for armored targets.', 1120.00, 7.60, 'WEAPON', 1, 'TWO_HANDED', 'TIER5', 115, 8);
 
 ------ FIXES
 INSERT INTO inventory (current_weight, max_weight, unlocked_slots) VALUES ( 0.00, 60.00, 40);
