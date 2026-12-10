@@ -30,10 +30,6 @@ public class InventoryService {
         inventories.putAll(repository.loadAllInventories(itemsById));
     }
 
-    public void saveData() throws SQLException {
-        repository.saveAllInventories(inventories.values());
-    }
-
     private Inventory getInventory(int inventoryId) {
         Inventory inventory = inventories.get(inventoryId);
         if (inventory == null) {
@@ -70,28 +66,82 @@ public class InventoryService {
         return getInventory(inventoryId).getEquippedSlots();
     }
 
-    public void addItemToInventory(int inventoryId, Item item, int quantity) {
-        getInventory(inventoryId).addItem(item, quantity);
+    public void addItemToInventory(int inventoryId, Item item, int quantity) throws SQLException {
+        Inventory inventory = getInventory(inventoryId);
+        int slotNumber = inventory.findLowestAvailableSlotNumber();
+        InventorySlot slot = new InventorySlot(item, quantity, slotNumber, false);
+        inventory.validateSlot(slot);
+        repository.insertInventorySlot(inventoryId, slot);
+        inventory.addSlot(slot);
     }
 
-    public void removeItemFromInventory(int inventoryId, int slotNumber) {
-        getInventory(inventoryId).removeItem(slotNumber);
+    public void removeItemFromInventory(int inventoryId, int slotNumber) throws SQLException {
+        removeItemFromInventory(inventoryId, slotNumber, 1, true);
     }
 
-    public void removeItemFromInventory(int inventoryId, int slotNumber, int removeAmount) {
-        getInventory(inventoryId).removeItem(slotNumber, removeAmount);
+    public void removeItemFromInventory(int inventoryId, int slotNumber, int removeAmount) throws SQLException {
+        removeItemFromInventory(inventoryId, slotNumber, removeAmount, false);
+    }
+
+    private void removeItemFromInventory(int inventoryId, int slotNumber, int removeAmount,
+                                         boolean removeWholeSlot) throws SQLException {
+        Inventory inventory = getInventory(inventoryId);
+        InventorySlot slot = inventory.validateRemoveItem(slotNumber, removeAmount);
+        boolean deleteSlot = removeWholeSlot || removeAmount == slot.getQuantity();
+        if (deleteSlot) {
+            repository.deleteInventorySlot(inventoryId, slotNumber);
+        } else {
+            repository.updateInventorySlotQuantity(inventoryId, slotNumber, slot.getQuantity() - removeAmount);
+        }
+        if (deleteSlot) {
+            inventory.removeItem(slotNumber);
+        } else {
+            inventory.removeItem(slotNumber, removeAmount);
+        }
     }
 
     public int getQuantityFromSlot(int inventoryId, int slotNumber) {
         return getInventory(inventoryId).getQuantityFromSlot(slotNumber);
     }
 
-    public String equipItem(int inventoryId, int slotNumber) {
-        return getInventory(inventoryId).equipItem(slotNumber);
+    public String equipItem(int inventoryId, int slotNumber) throws SQLException {
+        Inventory inventory = getInventory(inventoryId);
+        InventorySlot slot = inventory.getSlotByNumber(slotNumber);
+        if (slot == null) {
+            throw new IllegalArgumentException("No item found in slot " + slotNumber + ".");
+        }
+        boolean wasEquipped = slot.isEquipped();
+        String result = inventory.equipItem(slotNumber);
+        if (wasEquipped || !slot.isEquipped()) {
+            return result;
+        }
+        try {
+            repository.updateInventorySlotEquipped(inventoryId, slotNumber, true);
+        } catch (SQLException e) {
+            slot.setEquipped(false);
+            throw e;
+        }
+        return result;
     }
 
-    public String unequipItem(int inventoryId, int slotNumber) {
-        return getInventory(inventoryId).unequipItem(slotNumber);
+    public String unequipItem(int inventoryId, int slotNumber) throws SQLException {
+        Inventory inventory = getInventory(inventoryId);
+        InventorySlot slot = inventory.getSlotByNumber(slotNumber);
+        if (slot == null) {
+            throw new IllegalArgumentException("No item found in slot " + slotNumber + ".");
+        }
+        boolean wasEquipped = slot.isEquipped();
+        String result = inventory.unequipItem(slotNumber);
+        if (!wasEquipped || slot.isEquipped()) {
+            return result;
+        }
+        try {
+            repository.updateInventorySlotEquipped(inventoryId, slotNumber, false);
+        } catch (SQLException e) {
+            slot.setEquipped(true);
+            throw e;
+        }
+        return result;
     }
 
     public int readUnlockedSlots(int inventoryId) {
@@ -106,7 +156,10 @@ public class InventoryService {
         return getInventory(inventoryId).findLowestAvailableSlotNumber();
     }
 
-    public void addAvailableSlots(int inventoryId, int additionalSlots) {
-        getInventory(inventoryId).addAvailableSlots(additionalSlots);
+    public void addAvailableSlots(int inventoryId, int additionalSlots) throws SQLException {
+        Inventory inventory = getInventory(inventoryId);
+        int updatedSlotCount = inventory.getUnlockedSlotsAfterIncrease(additionalSlots);
+        repository.updateUnlockedSlots(inventoryId, inventory.getUnlockedSlots(), updatedSlotCount);
+        inventory.addAvailableSlots(additionalSlots);
     }
 }

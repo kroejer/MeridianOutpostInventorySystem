@@ -67,13 +67,17 @@ public class Inventory {
     }
 
     public void addAvailableSlots(int additionalSlots) {
+        unlockedSlots = getUnlockedSlotsAfterIncrease(additionalSlots);
+    }
+
+    public int getUnlockedSlotsAfterIncrease(int additionalSlots) {
         if (additionalSlots <= 0) {
             throw new IllegalArgumentException("Additional slots must be greater than 0.");
         }
         if (unlockedSlots + additionalSlots > MAX_UNLOCKED_SLOTS) {
             throw new IllegalArgumentException("Inventory slots must not exceed " + MAX_UNLOCKED_SLOTS + ".");
         }
-        this.unlockedSlots += additionalSlots;
+        return unlockedSlots + additionalSlots;
     }
 
     public int getUsedSlots() {
@@ -168,14 +172,20 @@ public class Inventory {
     }
 
     public void removeItem(int slotNumber) {
-        InventorySlot slot = getSlotByNumber(slotNumber);
-        if (slot == null) {
-            throw new IllegalArgumentException("No item found in slot " + slotNumber + ".");
-        }
+        InventorySlot slot = validateRemoveItem(slotNumber, getQuantityFromSlot(slotNumber));
         slots.remove(slot);
     }
 
     public void removeItem(int slotNumber, int removeAmount) {
+        InventorySlot slot = validateRemoveItem(slotNumber, removeAmount);
+        if (removeAmount == slot.getQuantity()) {
+            slots.remove(slot);
+        } else {
+            slot.setQuantity(slot.getQuantity() - removeAmount);
+        }
+    }
+
+    public InventorySlot validateRemoveItem(int slotNumber, int removeAmount) {
         InventorySlot slot = getSlotByNumber(slotNumber);
         if (slot == null) {
             throw new IllegalArgumentException("No item found in slot " + slotNumber + ".");
@@ -183,11 +193,7 @@ public class Inventory {
         if (removeAmount <= 0 || removeAmount > slot.getQuantity()) {
             throw new IllegalArgumentException("Remove amount must be between 1 and " + slot.getQuantity() + ".");
         }
-        if (removeAmount == slot.getQuantity()) {
-            slots.remove(slot);
-        } else {
-            slot.setQuantity(slot.getQuantity() - removeAmount);
-        }
+        return slot;
     }
 
     public String equipItem(int slotNumber) {
