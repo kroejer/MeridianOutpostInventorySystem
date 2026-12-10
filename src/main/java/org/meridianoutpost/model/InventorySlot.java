@@ -39,6 +39,10 @@ public class InventorySlot {
         return equipped;
     }
 
+    public boolean isEquipable() {
+        return item.isEquipable();
+    }
+
     public void setItem(Item item) {
         if (item == null) {
             throw new IllegalArgumentException("Item må ikke være null.");

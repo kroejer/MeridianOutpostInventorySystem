@@ -180,7 +180,18 @@ public class InventoryCli {
 
     private void equipItem() throws SQLException {
         int inventoryId = Integer.parseInt(ask("Enter inventory ID"));
-        showInventory(inventoryId);
+        List<InventorySlot> equipableSlots = service.showInventory(inventoryId).stream()
+                .filter(InventorySlot::isEquipable)
+                .toList();
+
+        System.out.println("\n--- Equipable Items (Inventory " + inventoryId + ") ---");
+        if (equipableSlots.isEmpty()) {
+            System.out.println("No equipable items are available.");
+            return;
+        }
+        for (InventorySlot slot : equipableSlots) {
+            System.out.println(slot);
+        }
 
         System.out.println();
         int slotNumber = Integer.parseInt(ask("Enter slot number to equip item from"));
@@ -189,11 +200,13 @@ public class InventoryCli {
 
     private void unequipItem() throws SQLException {
         int inventoryId = Integer.parseInt(ask("Enter inventory ID"));
-        List<InventorySlot> equippedSlots = service.showEquippedItems(inventoryId);
+        List<InventorySlot> equippedSlots = service.showEquippedItems(inventoryId).stream()
+                .filter(InventorySlot::isEquipable)
+                .toList();
 
-        System.out.println("\n--- Equipped Items (Inventory " + inventoryId + ") ---");
+        System.out.println("\n--- Equipable Items (Inventory " + inventoryId + ") ---");
         if (equippedSlots.isEmpty()) {
-            System.out.println("No items are currently equipped.");
+            System.out.println("No equipable items are currently equipped.");
             return;
         }
 
