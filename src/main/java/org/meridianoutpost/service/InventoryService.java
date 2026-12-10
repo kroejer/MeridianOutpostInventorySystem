@@ -42,10 +42,6 @@ public class InventoryService {
         return inventory;
     }
 
-    public List<Integer> getInventoryIds() {
-        return new ArrayList<>(inventories.keySet());
-    }
-
     public List<Item> getAllItems() {
         return new ArrayList<>(itemsById.values());
     }
@@ -104,10 +100,6 @@ public class InventoryService {
 
     public double readInventoryWeight(int inventoryId) {
         return getInventory(inventoryId).getCurrentWeight();
-    }
-
-    public double readInventoryMaxWeight(int inventoryId) {
-        return getInventory(inventoryId).getMaxWeight();
     }
 
     public int readLowestAvailableSlotNumber(int inventoryId) {
