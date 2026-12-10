@@ -7,23 +7,27 @@ public abstract class Item {
     private Double value;
     private Double weight;
     private ItemType itemType;
+    private int maxStackable;
 
-    public Item(Integer id, String name, String description, Double value, Double weight, ItemType itemType) {
+    public Item(Integer id, String name, String description, Double value, Double weight, ItemType itemType, int maxStackable) {
+        if (maxStackable <= 0) {
+            throw new IllegalArgumentException("Max stackable skal være større end 0.");
+        }
         this.id = id;
         this.name = name;
         this.description = description;
         this.value = value;
         this.weight = weight;
         this.itemType = itemType;
+        this.maxStackable = maxStackable;
+    }
+
+    public Item(Integer id, String name, String description, Double value, Double weight, ItemType itemType) {
+        this(id, name, description, value, weight, itemType, 1);
     }
 
     public Item(String name, String description, Double value, Double weight, ItemType itemType) {
-        this.id = null;
-        this.name = name;
-        this.description = description;
-        this.value = value;
-        this.weight = weight;
-        this.itemType = itemType;
+        this(null, name, description, value, weight, itemType, 1);
     }
 
     public Integer getId() {
@@ -50,6 +54,22 @@ public abstract class Item {
         return itemType;
     }
 
+    public int getMaxStackable() {
+        return maxStackable;
+    }
+
+    public boolean isStackable() {
+        return maxStackable > 1;
+    }
+
+    public HandType getHandType() {
+        return null;
+    }
+
+    public boolean isEquipable() {
+        return getHandType() != null;
+    }
+
     public void setName(String name) {
         this.name = name;
     }
@@ -68,6 +88,13 @@ public abstract class Item {
 
     public void setItemType(ItemType itemType) {
         this.itemType = itemType;
+    }
+
+    public void setMaxStackable(int maxStackable) {
+        if (maxStackable <= 0) {
+            throw new IllegalArgumentException("Max stackable skal være større end 0.");
+        }
+        this.maxStackable = maxStackable;
     }
 
     @Override

@@ -5,9 +5,9 @@ public class ToolItem extends Item {
     private HandType handType;
     private final TechnologyTier technologyTier;
 
-
-    public ToolItem(Integer id, String name, String description, Double value, Double weight, ItemType itemType, Integer durability, HandType handType, TechnologyTier tier) {
-        super(id, name, description, value, weight, itemType);
+    public ToolItem(Integer id, String name, String description, Double value, Double weight, ItemType itemType,
+                    int maxStackable, Integer durability, HandType handType, TechnologyTier tier) {
+        super(id, name, description, value, weight, itemType, maxStackable);
         this.durability = durability;
         this.handType = handType;
         this.technologyTier = tier;
@@ -17,6 +17,7 @@ public class ToolItem extends Item {
         return durability;
     }
 
+    @Override
     public HandType getHandType() {
         return handType;
     }

@@ -6,17 +6,22 @@ public class WeaponItem extends Item {
     private Integer damage;
     private Integer energyCellsCapacity;
 
-    public WeaponItem(Integer id, String name, String description, Double value, Double weight, ItemType itemType, HandType handType,
-                      TechnologyTier techTier, Integer damage, Integer energyCellsCapacity) {
-        super(id, name, description, value, weight, itemType);
+    public WeaponItem(Integer id, String name, String description, Double value, Double weight, ItemType itemType,
+                      int maxStackable, HandType handType, TechnologyTier techTier, Integer damage, Integer energyCellsCapacity) {
+        super(id, name, description, value, weight, itemType, maxStackable);
         this.handType = handType;
         this.techTier = techTier;
         this.damage = damage;
         this.energyCellsCapacity = energyCellsCapacity;
     }
 
+    @Override
     public HandType getHandType() {
         return handType;
+    }
+
+    public TechnologyTier getTechTier() {
+        return techTier;
     }
 
     public Integer getDamage() {

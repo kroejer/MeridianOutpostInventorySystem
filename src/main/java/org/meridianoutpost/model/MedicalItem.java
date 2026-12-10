@@ -1,13 +1,13 @@
 package org.meridianoutpost.model;
 
-public class MedicalItem extends Item{
+public class MedicalItem extends Item {
     private Integer healthGain;
     private Integer energyGain;
     private Double damageReduction;
 
-    public MedicalItem(Integer id, String name, String description, Double value, Double weight, ItemType itemType, Integer healthGain,
-                       Integer energyGain, Double damageReduction) {
-        super(id, name, description, value, weight, itemType);
+    public MedicalItem(Integer id, String name, String description, Double value, Double weight, ItemType itemType,
+                       int maxStackable, Integer healthGain, Integer energyGain, Double damageReduction) {
+        super(id, name, description, value, weight, itemType, maxStackable);
         this.healthGain = healthGain;
         this.energyGain = energyGain;
         this.damageReduction = damageReduction;

@@ -8,272 +8,190 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class InventoryRepository {
 
-    /**
-     * Henter alle varer fra databasen og opretter den konkrete varetype for hver række.
-     *
-     * @return en liste med alle fundne varer
-     * @throws SQLException hvis databasen ikke kan læses
-     */
-    public List<Item> findAllItems() throws SQLException {
+    public List<Item> loadAllItems() throws SQLException {
         List<Item> items = new ArrayList<>();
-        String sql = "SELECT * FROM items";
+        String sql = "SELECT * FROM items ORDER BY item_id ASC";
+
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet rs = statement.executeQuery()) {
-                while (rs.next()) {
-                    switch(rs.getString("item_type")) {
-                        case "TOOL" -> {
-                            int id = rs.getInt("item_id");
-                            String name = rs.getString("name");
-                            String description = rs.getString("description");
-                            double value = rs.getDouble("value");
-                            double weight = rs.getDouble("weight");
-                            ItemType itemType = ItemType.valueOf(rs.getString("item_type"));
-                            int durability = rs.getInt("durability");
-                            HandType handType = HandType.valueOf(rs.getString("hand_type"));
-                            TechnologyTier tier = TechnologyTier.valueOf(rs.getString("technology_tier"));
-                            ToolItem item = new ToolItem(id, name, description, value, weight, itemType, durability, handType, tier);
-                            items.add(item);
-                        }
-                        case "PROTECTIVEEQUIPMENT" -> {
-                            int id = rs.getInt("item_id");
-                            String name = rs.getString("name");
-                            String description = rs.getString("description");
-                            double value = rs.getDouble("value");
-                            double weight = rs.getDouble("weight");
-                            ItemType itemType = ItemType.valueOf(rs.getString("item_type"));
-                            int defense = rs.getInt("defense");
-                            int heatResistance = rs.getInt("heat_resistance");
-                            int coldResistance = rs.getInt("cold_resistance");
-                            double oxygenTankCapacity = rs.getDouble("oxygen_tank_capacity");
-                            TechnologyTier tier = TechnologyTier.valueOf(rs.getString("technology_tier"));
-                            ProtectiveEquipmentItem item = new ProtectiveEquipmentItem(id, name, description, value, weight, itemType, defense, heatResistance, coldResistance, oxygenTankCapacity, tier);
-                            items.add(item);
-                        }
-                        case "ENERGYCELLS" -> {
-                            int id = rs.getInt("item_id");
-                            String name = rs.getString("name");
-                            String description = rs.getString("description");
-                            double value = rs.getDouble("value");
-                            double weight = rs.getDouble("weight");
-                            ItemType itemType = ItemType.valueOf(rs.getString("item_type"));
-                            double energyCapacity = rs.getDouble("energy_capacity");
-                            String energyCellType = rs.getString("energy_cell_type");
-                            EnergyCellsItem item = new EnergyCellsItem(id, name, description, value, weight, itemType, energyCapacity, energyCellType);
-                            items.add(item);
-                        }
-                        case "MEDICALSUPPLIES" -> {
-                            int id = rs.getInt("item_id");
-                            String name = rs.getString("name");
-                            String description = rs.getString("description");
-                            double value = rs.getDouble("value");
-                            double weight = rs.getDouble("weight");
-                            ItemType itemType = ItemType.valueOf(rs.getString("item_type"));
-                            int healthGain = rs.getInt("health_gain");
-                            int energyGain = rs.getInt("energy_gain");
-                            double damageReduction = rs.getDouble("damage_reduction");
-                            MedicalItem item = new MedicalItem(id, name, description, value, weight, itemType, healthGain, energyGain, damageReduction);
-                            items.add(item);
-                        }
-                        case "SPECIALTECHNOLOGY" -> {
-                            int id = rs.getInt("item_id");
-                            String name = rs.getString("name");
-                            String description = rs.getString("description");
-                            double value = rs.getDouble("value");
-                            double weight = rs.getDouble("weight");
-                            ItemType itemType = ItemType.valueOf(rs.getString("item_type"));
-                            TechnologyTier tier = TechnologyTier.valueOf(rs.getString("technology_tier"));
-                            int researchPointsRequired = rs.getInt("research_points_required");
-                            SpecialTechItem item = new SpecialTechItem(id, name, description, value, weight, itemType, tier, researchPointsRequired);
-                            items.add(item);
-                        }
-                        case "WEAPON" -> {
-                            int id = rs.getInt("item_id");
-                            String name = rs.getString("name");
-                            String description = rs.getString("description");
-                            double value = rs.getDouble("value");
-                            double weight = rs.getDouble("weight");
-                            ItemType itemType = ItemType.valueOf(rs.getString("item_type"));
-                            HandType handType = HandType.valueOf(rs.getString("hand_type"));
-                            TechnologyTier tier = TechnologyTier.valueOf(rs.getString("technology_tier"));
-                            int damage = rs.getInt("damage");
-                            int energyCellsCapacity = rs.getInt("energy_cells_capacity");
-                            WeaponItem item = new WeaponItem(id, name, description, value, weight, itemType, handType, tier, damage, energyCellsCapacity);
-                            items.add(item);
-                        }
+
+            while (rs.next()) {
+                String itemTypeStr = rs.getString("item_type");
+                if (itemTypeStr == null) {
+                    continue;
+                }
+                int id = rs.getInt("item_id");
+                String name = rs.getString("name");
+                String description = rs.getString("description");
+                double value = rs.getDouble("value");
+                double weight = rs.getDouble("weight");
+                int maxStackable = rs.getInt("max_stackable");
+
+                switch (itemTypeStr) {
+                    case "MEDICALSUPPLIES" -> {
+                        Integer healthGain = rs.getInt("health_gain");
+                        Integer energyGain = rs.getInt("energy_gain");
+                        Double damageReduction = rs.getDouble("damage_reduction");
+                        items.add(new MedicalItem(id, name, description, value, weight, ItemType.MEDICALSUPPLIES,
+                                maxStackable, healthGain, energyGain, damageReduction));
+                    }
+                    case "PROTECTIVEEQUIPMENT" -> {
+                        Integer defense = rs.getInt("defense");
+                        Integer heatResistance = rs.getInt("heat_resistance");
+                        Integer coldResistance = rs.getInt("cold_resistance");
+                        Double oxygenTankCapacity = rs.getDouble("oxygen_tank_capacity");
+                        TechnologyTier technologyTier = parseTechnologyTier(rs.getString("technology_tier"));
+                        items.add(new ProtectiveEquipmentItem(id, name, description, value, weight, ItemType.PROTECTIVEEQUIPMENT,
+                                maxStackable, defense, heatResistance, coldResistance, oxygenTankCapacity, technologyTier));
+                    }
+                    case "ENERGYCELLS" -> {
+                        Double energyCapacity = rs.getDouble("energy_capacity");
+                        String energyCellType = rs.getString("energy_cell_type");
+                        items.add(new EnergyCellsItem(id, name, description, value, weight, ItemType.ENERGYCELLS,
+                                maxStackable, energyCapacity, energyCellType));
+                    }
+                    case "TOOL" -> {
+                        Integer durability = rs.getInt("durability");
+                        HandType handType = parseHandType(rs.getString("hand_type"));
+                        TechnologyTier technologyTier = parseTechnologyTier(rs.getString("technology_tier"));
+                        items.add(new ToolItem(id, name, description, value, weight, ItemType.TOOL,
+                                maxStackable, durability, handType, technologyTier));
+                    }
+                    case "SPECIALTECHITEM", "SPECIALTECHNOLOGY" -> {
+                        TechnologyTier technologyTier = parseTechnologyTier(rs.getString("technology_tier"));
+                        Integer researchPointsRequired = rs.getInt("research_points_required");
+                        items.add(new SpecialTechItem(id, name, description, value, weight, ItemType.SPECIALTECHNOLOGY,
+                                maxStackable, technologyTier, researchPointsRequired));
+                    }
+                    case "WEAPON" -> {
+                        HandType handType = parseHandType(rs.getString("hand_type"));
+                        TechnologyTier technologyTier = parseTechnologyTier(rs.getString("technology_tier"));
+                        Integer damage = rs.getInt("damage");
+                        Integer energyCellsCapacity = rs.getInt("energy_cells_capacity");
+                        items.add(new WeaponItem(id, name, description, value, weight, ItemType.WEAPON,
+                                maxStackable, handType, technologyTier, damage, energyCellsCapacity));
                     }
                 }
             }
+        }
         return items;
     }
 
-    /**
-     * Henter én vare ud fra dens item-ID og opretter objektet med den rette varetype.
-     *
-     * @param serachedId ID på varen, der skal findes
-     * @return den fundne vare, eller {@code null} hvis varen ikke findes
-     * @throws SQLException hvis databasen ikke kan læses eller varetypen er ugyldig
-     */
-    public Item findItemById(int serachedId) throws SQLException {
-        String sql = "SELECT * FROM items WHERE item_id = ?";
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, serachedId);
-            try (ResultSet rs = statement.executeQuery()) {
-                if (rs.next()) {
-                    // Initialize the item based on its type
-                    switch (rs.getString("item_type")) {
-                        case "TOOL" -> {
-                            int id = rs.getInt("item_id");
-                            String name = rs.getString("name");
-                            String description = rs.getString("description");
-                            double value = rs.getDouble("value");
-                            double weight = rs.getDouble("weight");
-                            ItemType itemType = ItemType.valueOf(rs.getString("item_type"));
-                            int durability = rs.getInt("durability");
-                            HandType handType = HandType.valueOf(rs.getString("hand_type"));
-                            TechnologyTier tier = TechnologyTier.valueOf(rs.getString("technology_tier"));
-                            ToolItem item = new ToolItem(id, name, description, value, weight, itemType, durability, handType, tier);
-                            return item;
-                        }
-                        case "PROTECTIVEEQUIPMENT" -> {
-                            int id = rs.getInt("item_id");
-                            String name = rs.getString("name");
-                            String description = rs.getString("description");
-                            double value = rs.getDouble("value");
-                            double weight = rs.getDouble("weight");
-                            ItemType itemType = ItemType.valueOf(rs.getString("item_type"));
-                            int defense = rs.getInt("defense");
-                            int heatResistance = rs.getInt("heat_resistance");
-                            int coldResistance = rs.getInt("cold_resistance");
-                            double oxygenTankCapacity = rs.getDouble("oxygen_tank_capacity");
-                            TechnologyTier tier = TechnologyTier.valueOf(rs.getString("technology_tier"));
-                            ProtectiveEquipmentItem item = new ProtectiveEquipmentItem(id, name, description, value, weight, itemType, defense, heatResistance, coldResistance, oxygenTankCapacity, tier);
-                            return item;
-                        }
-                        case "ENERGYCELLS" -> {
-                            int id = rs.getInt("item_id");
-                            String name = rs.getString("name");
-                            String description = rs.getString("description");
-                            double value = rs.getDouble("value");
-                            double weight = rs.getDouble("weight");
-                            ItemType itemType = ItemType.valueOf(rs.getString("item_type"));
-                            double energyCapacity = rs.getDouble("energy_capacity");
-                            String energyCellType = rs.getString("energy_cell_type");
-                            EnergyCellsItem item = new EnergyCellsItem(id, name, description, value, weight, itemType, energyCapacity, energyCellType);
-                            return item;
-                        }
-                        case "MEDICALSUPPLIES" -> {
-                            int id = rs.getInt("item_id");
-                            String name = rs.getString("name");
-                            String description = rs.getString("description");
-                            double value = rs.getDouble("value");
-                            double weight = rs.getDouble("weight");
-                            ItemType itemType = ItemType.valueOf(rs.getString("item_type"));
-                            int healthGain = rs.getInt("health_gain");
-                            int energyGain = rs.getInt("energy_gain");
-                            double damageReduction = rs.getDouble("damage_reduction");
-                            MedicalItem item = new MedicalItem(id, name, description, value, weight, itemType, healthGain, energyGain, damageReduction);
-                            return item;
-                        }
-                        case "SPECIALTECHNOLOGY" -> {
-                            int id = rs.getInt("item_id");
-                            String name = rs.getString("name");
-                            String description = rs.getString("description");
-                            double value = rs.getDouble("value");
-                            double weight = rs.getDouble("weight");
-                            ItemType itemType = ItemType.valueOf(rs.getString("item_type"));
-                            TechnologyTier tier = TechnologyTier.valueOf(rs.getString("technology_tier"));
-                            int researchPointsRequired = rs.getInt("research_points_required");
-                            SpecialTechItem item = new SpecialTechItem(id, name, description, value, weight, itemType, tier, researchPointsRequired);
-                            return item;
-                        }
-                        case "WEAPON" -> {
-                            int id = rs.getInt("item_id");
-                            String name = rs.getString("name");
-                            String description = rs.getString("description");
-                            double value = rs.getDouble("value");
-                            double weight = rs.getDouble("weight");
-                            ItemType itemType = ItemType.valueOf(rs.getString("item_type"));
-                            HandType handType = HandType.valueOf(rs.getString("hand_type"));
-                            TechnologyTier tier = TechnologyTier.valueOf(rs.getString("technology_tier"));
-                            int damage = rs.getInt("damage");
-                            int energyCellsCapacity = rs.getInt("energy_cells_capacity");
-                            WeaponItem item = new WeaponItem(id, name, description, value, weight, itemType, handType, tier, damage, energyCellsCapacity);
-                            return item;
-                        }
-                        default -> throw new SQLException("Unknown item type: " + rs.getString("item_type"));
+    public Map<Integer, Inventory> loadAllInventories(Map<Integer, Item> itemsById) throws SQLException {
+        Map<Integer, List<InventorySlot>> slotsByInventoryId = new HashMap<>();
+        Map<Integer, Inventory> inventories = new LinkedHashMap<>();
+
+        String slotsSql = "SELECT inventory_id, item_id, quantity, slot_number, is_equipped FROM item_in_inventory ORDER BY slot_number ASC";
+        String inventorySql = "SELECT inventory_id, max_weight, unlocked_slots FROM inventory ORDER BY inventory_id ASC";
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            try (PreparedStatement statement = connection.prepareStatement(slotsSql);
+                 ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    int inventoryId = rs.getInt("inventory_id");
+                    int itemId = rs.getInt("item_id");
+                    int quantity = rs.getInt("quantity");
+                    int slotNumber = rs.getInt("slot_number");
+                    boolean isEquipped = rs.getInt("is_equipped") != 0;
+
+                    Item item = itemsById.get(itemId);
+                    if (item != null) {
+                        slotsByInventoryId
+                                .computeIfAbsent(inventoryId, ignored -> new ArrayList<>())
+                                .add(new InventorySlot(item, quantity, slotNumber, isEquipped));
                     }
                 }
             }
-        }
-        return null;
-    }
 
-    /**
-     * Fjerner en vare fra inventory-tabellen ud fra dens item-ID.
-     *
-     * @param id ID på varen, der skal fjernes
-     * @return antal rækker, der blev påvirket af operationen
-     * @throws SQLException hvis databasen ikke kan opdatere inventory
-     */
-    public int removeItemFromInventory(int id) throws SQLException {
-        String sql = "DELETE FROM item_in_inventory WHERE item_id = ?";
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, id);
-            int rowsAffected = statement.executeUpdate();
-            return rowsAffected;
-        }
-    }
-
-    /**
-     * Henter en inventory med dens grundlæggende oplysninger og tilhørende vare-slots.
-     *
-     * @param id ID på inventory, der skal findes
-     * @return den fundne inventory med slots, eller {@code null} hvis den ikke findes eller databasen fejler
-     */
-    public Inventory findInventoryById(int id) throws SQLException {
-        String inventorySql = "SELECT * FROM inventory WHERE inventory_id = ?";
-        Inventory inventory = null;
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(inventorySql)) {
-            statement.setInt(1, id);
-            try (ResultSet rs = statement.executeQuery()) {
-                if (rs.next()) {
+            try (PreparedStatement statement = connection.prepareStatement(inventorySql);
+                 ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
                     int inventoryId = rs.getInt("inventory_id");
-                    Double currentWeight = rs.getDouble("current_weight");
-                    Double maxWeight = rs.getDouble("max_weight");
+                    double maxWeight = rs.getDouble("max_weight");
                     int unlockedSlots = rs.getInt("unlocked_slots");
-                    List<InventorySlot> slots = new ArrayList<>();
-                    inventory = new Inventory(inventoryId, currentWeight, maxWeight, unlockedSlots, slots);
+                    List<InventorySlot> slots = slotsByInventoryId.getOrDefault(inventoryId, new ArrayList<>());
+                    inventories.put(inventoryId, new Inventory(inventoryId, maxWeight, unlockedSlots, slots));
                 }
             }
         }
-        if (inventory == null) {
+
+        return inventories;
+    }
+
+    public void saveAllInventories(Collection<Inventory> inventories) throws SQLException {
+        String updateInventorySql = "UPDATE inventory SET max_weight = ?, unlocked_slots = ? WHERE inventory_id = ?";
+        String deleteSlotsSql = "DELETE FROM item_in_inventory WHERE inventory_id = ?";
+        String insertSlotSql = "INSERT INTO item_in_inventory (inventory_id, item_id, quantity, slot_number, is_equipped) VALUES (?, ?, ?, ?, ?)";
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            connection.setAutoCommit(false);
+            try (PreparedStatement updateInventoryStmt = connection.prepareStatement(updateInventorySql);
+                 PreparedStatement deleteSlotsStmt = connection.prepareStatement(deleteSlotsSql);
+                 PreparedStatement insertSlotStmt = connection.prepareStatement(insertSlotSql)) {
+
+                for (Inventory inventory : inventories) {
+                    updateInventoryStmt.setDouble(1, inventory.getMaxWeight());
+                    updateInventoryStmt.setInt(2, inventory.getUnlockedSlots());
+                    updateInventoryStmt.setInt(3, inventory.getId());
+                    updateInventoryStmt.executeUpdate();
+
+                    deleteSlotsStmt.setInt(1, inventory.getId());
+                    deleteSlotsStmt.executeUpdate();
+
+                    for (InventorySlot slot : inventory.getSlots()) {
+                        insertSlotStmt.setInt(1, inventory.getId());
+                        insertSlotStmt.setInt(2, slot.getItem().getId());
+                        insertSlotStmt.setInt(3, slot.getQuantity());
+                        insertSlotStmt.setInt(4, slot.getSlotNumber());
+                        insertSlotStmt.setInt(5, toEquippedCode(slot));
+                        insertSlotStmt.addBatch();
+                    }
+                    insertSlotStmt.executeBatch();
+                }
+
+                connection.commit();
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            }
+        }
+    }
+
+    private int toEquippedCode(InventorySlot slot) {
+        if (!slot.isEquipped()) {
+            return 0;
+        }
+        HandType handType = slot.getItem().getHandType();
+        if (handType == null) {
+            return 1;
+        }
+        return switch (handType) {
+            case MAIN_HAND -> 1;
+            case OFF_HAND -> 2;
+            case TWO_HANDED -> 3;
+        };
+    }
+
+    private TechnologyTier parseTechnologyTier(String value) {
+        if (value == null || value.isBlank()) {
             return null;
         }
+        return TechnologyTier.valueOf(value.trim());
+    }
 
-        //Opret item
-        String itemSql = "SELECT * FROM item_in_inventory WHERE inventory_id = ?";
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(itemSql)) {
-            statement.setInt(1, id);
-            try (ResultSet rs = statement.executeQuery()) {
-                while (rs.next()) {
-                    int itemId = rs.getInt("item_id");
-                    Item item = findItemById(itemId);
-                    if (item != null) {
-                        InventorySlot slot = new InventorySlot(item, rs.getInt("quantity"), rs.getInt("slot_number"), rs.getBoolean("is_equipped"));
-                        inventory.addSlot(slot);
-                    }
-                }
-                return inventory;
-            }
+    private HandType parseHandType(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
         }
+        return HandType.valueOf(value.trim());
     }
 }
