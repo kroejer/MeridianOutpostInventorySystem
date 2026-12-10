@@ -4,9 +4,9 @@ public class SpecialTechItem extends Item {
     private final TechnologyTier techTier;
     private Integer researchPointsRequired;
 
-    public SpecialTechItem(Integer id, String name, String description, Double value, Double weight, ItemType itemType, TechnologyTier tier,
-                           Integer researchPointsRequired) {
-        super(id, name, description, value, weight, itemType);
+    public SpecialTechItem(Integer id, String name, String description, Double value, Double weight, ItemType itemType,
+                           int maxStackable, TechnologyTier tier, Integer researchPointsRequired) {
+        super(id, name, description, value, weight, itemType, maxStackable);
         this.techTier = tier;
         this.researchPointsRequired = researchPointsRequired;
     }

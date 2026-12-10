@@ -4,9 +4,9 @@ public class EnergyCellsItem extends Item {
     private Double energyCapacity;
     private String energyCellType;
 
-    public EnergyCellsItem(Integer id, String name, String description, Double value, Double weight, ItemType itemType, Double energyCapacity,
-                           String energyCellType) {
-        super(id, name, description, value, weight, itemType);
+    public EnergyCellsItem(Integer id, String name, String description, Double value, Double weight, ItemType itemType,
+                           int maxStackable, Double energyCapacity, String energyCellType) {
+        super(id, name, description, value, weight, itemType, maxStackable);
         this.energyCapacity = energyCapacity;
         this.energyCellType = energyCellType;
     }
