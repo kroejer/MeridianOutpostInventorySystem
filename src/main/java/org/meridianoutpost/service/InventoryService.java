@@ -1,8 +1,8 @@
 package org.meridianoutpost.service;
 
 import org.meridianoutpost.model.Inventory;
+import org.meridianoutpost.model.InventorySlot;
 import org.meridianoutpost.model.Item;
-import org.meridianoutpost.model.ItemType;
 import org.meridianoutpost.repository.InventoryRepository;
 
 import java.sql.SQLException;
@@ -23,11 +23,23 @@ public class InventoryService {
         return repository.findInventoryById(id);
     }
 
-    public Item addItemToInventory(int id) throws SQLException {
-        if (repository.findItemById(id) != null) {
-            return repository.findItemById(id);
+    public void addItemToInventory(Inventory inventory, int itemId, int quantity) throws SQLException {
+        if (inventory == null) {
+            throw new IllegalArgumentException("Inventory blev ikke fundet.");
         }
-        throw new SQLException("Item not found.");
+
+        Item item = repository.findItemById(itemId);
+        if (item == null) {
+            throw new SQLException("Item not found.");
+        }
+
+        int slotNumber = inventory.findLowestAvailableSlotNumber();
+        InventorySlot slot = new InventorySlot(item, quantity, slotNumber, false);
+        inventory.validateSlot(slot);
+
+        double updatedWeight = inventory.getCurrentWeight() + slot.getTotalSlotWeight();
+        repository.addItemToInventory(inventory.getId(), itemId, quantity, slotNumber, updatedWeight);
+        inventory.addSlot(slot);
     }
 
     public int removeItemFromInventory(int id) throws SQLException {
@@ -38,7 +50,5 @@ public class InventoryService {
             throw new SQLException("Item not found.");
         }
     }
-
-
 
 }

@@ -13,6 +13,10 @@ public class InventorySlot {
         if (quantity <= 0) {
             throw new IllegalArgumentException("Quantity skal være større end 0.");
         }
+        if (quantity > item.getMaxStackable()) {
+            throw new IllegalArgumentException("Du kan højst tilføje " + item.getMaxStackable()
+                    + " af " + item.getName() + " i ét slot.");
+        }
         this.item = item;
         this.quantity = quantity;
         this.slotNumber = slotNumber;
@@ -39,12 +43,20 @@ public class InventorySlot {
         if (item == null) {
             throw new IllegalArgumentException("Item må ikke være null.");
         }
+        if (quantity > item.getMaxStackable()) {
+            throw new IllegalArgumentException("Du kan højst tilføje " + item.getMaxStackable()
+                    + " af " + item.getName() + " i ét slot.");
+        }
         this.item = item;
     }
 
     public void setQuantity(int quantity) {
         if (quantity <= 0) {
             throw new IllegalArgumentException("Quantity skal være større end 0.");
+        }
+        if (quantity > item.getMaxStackable()) {
+            throw new IllegalArgumentException("Du kan højst tilføje " + item.getMaxStackable()
+                    + " af " + item.getName() + " i ét slot.");
         }
         this.quantity = quantity;
     }

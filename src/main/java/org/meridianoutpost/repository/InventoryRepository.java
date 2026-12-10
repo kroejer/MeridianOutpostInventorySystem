@@ -37,6 +37,7 @@ public class InventoryRepository {
                             HandType handType = HandType.valueOf(rs.getString("hand_type"));
                             TechnologyTier tier = TechnologyTier.valueOf(rs.getString("technology_tier"));
                             ToolItem item = new ToolItem(id, name, description, value, weight, itemType, durability, handType, tier);
+                            item.setMaxStackable(rs.getInt("max_stackable"));
                             items.add(item);
                         }
                         case "PROTECTIVEEQUIPMENT" -> {
@@ -52,6 +53,7 @@ public class InventoryRepository {
                             double oxygenTankCapacity = rs.getDouble("oxygen_tank_capacity");
                             TechnologyTier tier = TechnologyTier.valueOf(rs.getString("technology_tier"));
                             ProtectiveEquipmentItem item = new ProtectiveEquipmentItem(id, name, description, value, weight, itemType, defense, heatResistance, coldResistance, oxygenTankCapacity, tier);
+                            item.setMaxStackable(rs.getInt("max_stackable"));
                             items.add(item);
                         }
                         case "ENERGYCELLS" -> {
@@ -64,6 +66,7 @@ public class InventoryRepository {
                             double energyCapacity = rs.getDouble("energy_capacity");
                             String energyCellType = rs.getString("energy_cell_type");
                             EnergyCellsItem item = new EnergyCellsItem(id, name, description, value, weight, itemType, energyCapacity, energyCellType);
+                            item.setMaxStackable(rs.getInt("max_stackable"));
                             items.add(item);
                         }
                         case "MEDICALSUPPLIES" -> {
@@ -77,18 +80,20 @@ public class InventoryRepository {
                             int energyGain = rs.getInt("energy_gain");
                             double damageReduction = rs.getDouble("damage_reduction");
                             MedicalItem item = new MedicalItem(id, name, description, value, weight, itemType, healthGain, energyGain, damageReduction);
+                            item.setMaxStackable(rs.getInt("max_stackable"));
                             items.add(item);
                         }
-                        case "SPECIALTECHNOLOGY" -> {
+                        case "SPECIALTECHITEM", "SPECIALTECHNOLOGY" -> {
                             int id = rs.getInt("item_id");
                             String name = rs.getString("name");
                             String description = rs.getString("description");
                             double value = rs.getDouble("value");
                             double weight = rs.getDouble("weight");
-                            ItemType itemType = ItemType.valueOf(rs.getString("item_type"));
+                            ItemType itemType = ItemType.SPECIALTECHNOLOGY;
                             TechnologyTier tier = TechnologyTier.valueOf(rs.getString("technology_tier"));
                             int researchPointsRequired = rs.getInt("research_points_required");
                             SpecialTechItem item = new SpecialTechItem(id, name, description, value, weight, itemType, tier, researchPointsRequired);
+                            item.setMaxStackable(rs.getInt("max_stackable"));
                             items.add(item);
                         }
                         case "WEAPON" -> {
@@ -103,6 +108,7 @@ public class InventoryRepository {
                             int damage = rs.getInt("damage");
                             int energyCellsCapacity = rs.getInt("energy_cells_capacity");
                             WeaponItem item = new WeaponItem(id, name, description, value, weight, itemType, handType, tier, damage, energyCellsCapacity);
+                            item.setMaxStackable(rs.getInt("max_stackable"));
                             items.add(item);
                         }
                     }
@@ -138,6 +144,7 @@ public class InventoryRepository {
                             HandType handType = HandType.valueOf(rs.getString("hand_type"));
                             TechnologyTier tier = TechnologyTier.valueOf(rs.getString("technology_tier"));
                             ToolItem item = new ToolItem(id, name, description, value, weight, itemType, durability, handType, tier);
+                            item.setMaxStackable(rs.getInt("max_stackable"));
                             return item;
                         }
                         case "PROTECTIVEEQUIPMENT" -> {
@@ -153,6 +160,7 @@ public class InventoryRepository {
                             double oxygenTankCapacity = rs.getDouble("oxygen_tank_capacity");
                             TechnologyTier tier = TechnologyTier.valueOf(rs.getString("technology_tier"));
                             ProtectiveEquipmentItem item = new ProtectiveEquipmentItem(id, name, description, value, weight, itemType, defense, heatResistance, coldResistance, oxygenTankCapacity, tier);
+                            item.setMaxStackable(rs.getInt("max_stackable"));
                             return item;
                         }
                         case "ENERGYCELLS" -> {
@@ -165,6 +173,7 @@ public class InventoryRepository {
                             double energyCapacity = rs.getDouble("energy_capacity");
                             String energyCellType = rs.getString("energy_cell_type");
                             EnergyCellsItem item = new EnergyCellsItem(id, name, description, value, weight, itemType, energyCapacity, energyCellType);
+                            item.setMaxStackable(rs.getInt("max_stackable"));
                             return item;
                         }
                         case "MEDICALSUPPLIES" -> {
@@ -178,18 +187,20 @@ public class InventoryRepository {
                             int energyGain = rs.getInt("energy_gain");
                             double damageReduction = rs.getDouble("damage_reduction");
                             MedicalItem item = new MedicalItem(id, name, description, value, weight, itemType, healthGain, energyGain, damageReduction);
+                            item.setMaxStackable(rs.getInt("max_stackable"));
                             return item;
                         }
-                        case "SPECIALTECHNOLOGY" -> {
+                        case "SPECIALTECHITEM", "SPECIALTECHNOLOGY" -> {
                             int id = rs.getInt("item_id");
                             String name = rs.getString("name");
                             String description = rs.getString("description");
                             double value = rs.getDouble("value");
                             double weight = rs.getDouble("weight");
-                            ItemType itemType = ItemType.valueOf(rs.getString("item_type"));
+                            ItemType itemType = ItemType.SPECIALTECHNOLOGY;
                             TechnologyTier tier = TechnologyTier.valueOf(rs.getString("technology_tier"));
                             int researchPointsRequired = rs.getInt("research_points_required");
                             SpecialTechItem item = new SpecialTechItem(id, name, description, value, weight, itemType, tier, researchPointsRequired);
+                            item.setMaxStackable(rs.getInt("max_stackable"));
                             return item;
                         }
                         case "WEAPON" -> {
@@ -204,6 +215,7 @@ public class InventoryRepository {
                             int damage = rs.getInt("damage");
                             int energyCellsCapacity = rs.getInt("energy_cells_capacity");
                             WeaponItem item = new WeaponItem(id, name, description, value, weight, itemType, handType, tier, damage, energyCellsCapacity);
+                            item.setMaxStackable(rs.getInt("max_stackable"));
                             return item;
                         }
                         default -> throw new SQLException("Unknown item type: " + rs.getString("item_type"));
@@ -246,11 +258,10 @@ public class InventoryRepository {
             try (ResultSet rs = statement.executeQuery()) {
                 if (rs.next()) {
                     int inventoryId = rs.getInt("inventory_id");
-                    Double currentWeight = rs.getDouble("current_weight");
                     Double maxWeight = rs.getDouble("max_weight");
                     int unlockedSlots = rs.getInt("unlocked_slots");
                     List<InventorySlot> slots = new ArrayList<>();
-                    inventory = new Inventory(inventoryId, currentWeight, maxWeight, unlockedSlots, slots);
+                    inventory = new Inventory(inventoryId, 0.0, maxWeight, unlockedSlots, slots);
                 }
             }
         }
@@ -259,7 +270,7 @@ public class InventoryRepository {
         }
 
         //Opret item
-        String itemSql = "SELECT * FROM item_in_inventory WHERE inventory_id = ?";
+        String itemSql = "SELECT * FROM item_in_inventory WHERE inventory_id = ? ORDER BY slot_number ASC";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(itemSql)) {
             statement.setInt(1, id);
@@ -273,6 +284,41 @@ public class InventoryRepository {
                     }
                 }
                 return inventory;
+            }
+        }
+    }
+
+    public void addItemToInventory(int inventoryId, int itemId, int quantity, int slotNumber,
+                                   double currentWeight) throws SQLException {
+        String insertSql = "INSERT INTO item_in_inventory (inventory_id, item_id, quantity, slot_number) VALUES (?, ?, ?, ?)";
+        String updateWeightSql = "UPDATE inventory SET current_weight = ? WHERE inventory_id = ?";
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                try (PreparedStatement statement = connection.prepareStatement(insertSql)) {
+                    statement.setInt(1, inventoryId);
+                    statement.setInt(2, itemId);
+                    statement.setInt(3, quantity);
+                    statement.setInt(4, slotNumber);
+                    if (statement.executeUpdate() != 1) {
+                        throw new SQLException("Failed to add item to inventory.");
+                    }
+                }
+
+                try (PreparedStatement statement = connection.prepareStatement(updateWeightSql)) {
+                    statement.setDouble(1, currentWeight);
+                    statement.setInt(2, inventoryId);
+                    statement.executeUpdate();
+                }
+
+                connection.commit();
+            } catch (SQLException e) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackException) {
+                    e.addSuppressed(rollbackException);
+                }
+                throw e;
             }
         }
     }

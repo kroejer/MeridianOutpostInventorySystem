@@ -1,7 +1,9 @@
 package org.meridianoutpost.model;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class Inventory {
     private final Integer id;
@@ -59,6 +61,12 @@ public class Inventory {
     }
 
     public void addSlot(InventorySlot slot) {
+        validateSlot(slot);
+        slots.add(slot);
+        currentWeight += slot.getTotalSlotWeight();
+    }
+
+    public void validateSlot(InventorySlot slot) {
         if (slot == null) {
             throw new IllegalArgumentException("Slot må ikke være null.");
         }
@@ -68,16 +76,35 @@ public class Inventory {
         if (currentWeight + slot.getTotalSlotWeight() > maxWeight) {
             throw new IllegalArgumentException("Din inventory må ikke veje over " + maxWeight + " kg!");
         }
-        slots.add(slot);
     }
 
     public boolean removeSlot(InventorySlot slot) {
-        return slots.remove(slot);
+        if (!slots.remove(slot)) {
+            return false;
+        }
+        currentWeight -= slot.getTotalSlotWeight();
+        return true;
+    }
+
+    public int findLowestAvailableSlotNumber() {
+        Set<Integer> usedSlots = new HashSet<>();
+        for (InventorySlot slot : slots) {
+            if (slot.getSlotNumber() != null) {
+                usedSlots.add(slot.getSlotNumber());
+            }
+        }
+
+        for (int slotNumber = 1; slotNumber <= unlockedSlots; slotNumber++) {
+            if (!usedSlots.contains(slotNumber)) {
+                return slotNumber;
+            }
+        }
+        throw new IllegalArgumentException("Ingen ledige slots i inventory.");
     }
 
     @Override
     public String toString() {
-        return String.format("[%s] %s | Slots: %d/%d | Weight: %.2f/%.2f kg",
+        return String.format("[%s] | Slots: %d/%d | Weight: %.2f/%.2f kg",
                 id, getUsedSlots(), unlockedSlots, currentWeight, maxWeight);
     }
 }

@@ -61,24 +61,29 @@ public class InventoryCli {
             System.out.println("Inventory not found.");
             return;
         }
+        System.out.println("Current Inventory:");
+        System.out.println(inventory);
         if (inventory.getSlots().isEmpty()) {
             System.out.println("Inventory is empty.");
             return;
         }
-        System.out.println("Current Inventory:");
         for (InventorySlot slot : inventory.getSlots()) {
             System.out.println("Slot " + slot.getSlotNumber() + ": " + slot.getItem().getName() + " (Quantity: " + slot.getQuantity() + ")");
         }
     }
 
     public void addItemToInventory() throws SQLException {
-        Integer id = Integer.parseInt(ask("Enter Item ID: "));
-        Item item = service.addItemToInventory(id);
-        inventory.addSlot(new InventorySlot(item, 1, inventory.getUsedSlots() + 1, false));
+        if (inventory == null) {
+            System.out.println("Inventory not found.");
+            return;
+        }
+        Integer id = Integer.parseInt(ask("Enter ID of item to add: "));
+        Integer quantity = Integer.parseInt(ask("Enter Quantity: "));
+        service.addItemToInventory(inventory, id, quantity);
     }
 
     public void removeItemFromInventory() throws SQLException {
-        Integer id = Integer.parseInt(ask("Enter Item ID to remove: "));
+        Integer id = Integer.parseInt(ask("Enter ID of item to remove: "));
         int rowsAffected = service.removeItemFromInventory(id);
         if (rowsAffected > 0) {
             System.out.println("Item removed successfully.");
