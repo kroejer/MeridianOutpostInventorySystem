@@ -18,6 +18,11 @@ public class ProtectiveEquipmentItem extends Item {
         this.techTier = techTier;
     }
 
+    @Override
+    public boolean isEquipable() {
+        return true;
+    }
+
     public Integer getDefense() {
         return defense;
     }

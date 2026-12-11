@@ -208,6 +208,10 @@ public class Inventory {
         if (slot.isEquipped()) {
             return item.getName() + " is already equipped.";
         }
+        if (item instanceof ProtectiveEquipmentItem) {
+            slot.setEquipped(true);
+            return item.getName() + " is now equipped.";
+        }
 
         boolean mainHandOccupied = false;
         boolean offHandOccupied = false;
@@ -250,6 +254,9 @@ public class Inventory {
             return slot.getItem().getName() + " is not currently equipped.";
         }
         slot.setEquipped(false);
+        if (slot.getItem() instanceof ProtectiveEquipmentItem) {
+            return "Protective equipment " + slot.getItem().getName() + " has been unequipped.";
+        }
         return slot.getItem().getName() + " has been unequipped.";
     }
 
