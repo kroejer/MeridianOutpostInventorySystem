@@ -101,8 +101,9 @@ public class InventoryCli {
                     formatNumber(item.getWeight()),
                     slot.isEquipped() ? "Yes" : "No");
         }
-        System.out.printf("Total slots used: %d / %d | Total weight: %.2f kg%n",
-                slots.size(), service.readUnlockedSlots(inventoryId), service.readInventoryWeight(inventoryId));
+        System.out.printf("Total slots used: %d / %d | Total weight: %.2f / %.2f kg%n",
+                slots.size(), service.readUnlockedSlots(inventoryId),
+                service.readInventoryWeight(inventoryId), service.readMaxInventoryWeight(inventoryId));
     }
 
     public void showAllItems() {

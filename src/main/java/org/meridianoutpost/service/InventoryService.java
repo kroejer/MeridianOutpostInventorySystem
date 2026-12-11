@@ -152,6 +152,10 @@ public class InventoryService {
         return getInventory(inventoryId).getCurrentWeight();
     }
 
+    public double readMaxInventoryWeight(int inventoryId) {
+        return getInventory(inventoryId).getMaxWeight();
+    }
+
     public int readLowestAvailableSlotNumber(int inventoryId) {
         return getInventory(inventoryId).findLowestAvailableSlotNumber();
     }
