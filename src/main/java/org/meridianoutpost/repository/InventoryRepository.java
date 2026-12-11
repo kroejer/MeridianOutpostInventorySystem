@@ -35,6 +35,10 @@ public class InventoryRepository {
                 double value = rs.getDouble("value");
                 double weight = rs.getDouble("weight");
                 int maxStackable = rs.getInt("max_stackable");
+                String handTypeStr = rs.getString("hand_type");
+                HandType handType = (handTypeStr != null && !handTypeStr.isBlank()) ? HandType.valueOf(handTypeStr.trim()) : null;
+                String technologyTierStr = rs.getString("technology_tier");
+                TechnologyTier technologyTier = (technologyTierStr != null && !technologyTierStr.isBlank()) ? TechnologyTier.valueOf(technologyTierStr.trim()) : null;
 
                 switch (itemTypeStr) {
                     case "MEDICALSUPPLIES" -> {
@@ -49,7 +53,6 @@ public class InventoryRepository {
                         Integer heatResistance = rs.getInt("heat_resistance");
                         Integer coldResistance = rs.getInt("cold_resistance");
                         Double oxygenTankCapacity = rs.getDouble("oxygen_tank_capacity");
-                        TechnologyTier technologyTier = parseTechnologyTier(rs.getString("technology_tier"));
                         items.add(new ProtectiveEquipmentItem(id, name, description, value, weight, ItemType.PROTECTIVEEQUIPMENT,
                                 maxStackable, defense, heatResistance, coldResistance, oxygenTankCapacity, technologyTier));
                     }
@@ -61,20 +64,15 @@ public class InventoryRepository {
                     }
                     case "TOOL" -> {
                         Integer durability = rs.getInt("durability");
-                        HandType handType = parseHandType(rs.getString("hand_type"));
-                        TechnologyTier technologyTier = parseTechnologyTier(rs.getString("technology_tier"));
                         items.add(new ToolItem(id, name, description, value, weight, ItemType.TOOL,
                                 maxStackable, durability, handType, technologyTier));
                     }
                     case "SPECIALTECHITEM", "SPECIALTECHNOLOGY" -> {
-                        TechnologyTier technologyTier = parseTechnologyTier(rs.getString("technology_tier"));
                         Integer researchPointsRequired = rs.getInt("research_points_required");
                         items.add(new SpecialTechItem(id, name, description, value, weight, ItemType.SPECIALTECHNOLOGY,
                                 maxStackable, technologyTier, researchPointsRequired));
                     }
                     case "WEAPON" -> {
-                        HandType handType = parseHandType(rs.getString("hand_type"));
-                        TechnologyTier technologyTier = parseTechnologyTier(rs.getString("technology_tier"));
                         Integer damage = rs.getInt("damage");
                         Integer energyCellsCapacity = rs.getInt("energy_cells_capacity");
                         items.add(new WeaponItem(id, name, description, value, weight, ItemType.WEAPON,
@@ -125,6 +123,61 @@ public class InventoryRepository {
         }
 
         return inventories;
+    }
+
+    public void insertSlot(int inventoryId, InventorySlot slot) throws SQLException {
+        String sql = "INSERT INTO item_in_inventory (inventory_id, item_id, quantity, slot_number, is_equipped) VALUES (?, ?, ?, ?, ?)";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, inventoryId);
+            statement.setInt(2, slot.getItem().getId());
+            statement.setInt(3, slot.getQuantity());
+            statement.setInt(4, slot.getSlotNumber());
+            statement.setInt(5, toEquippedCode(slot));
+            statement.executeUpdate();
+        }
+    }
+
+    public void updateSlotQuantity(int inventoryId, int slotNumber, int quantity) throws SQLException {
+        String sql = "UPDATE item_in_inventory SET quantity = ? WHERE inventory_id = ? AND slot_number = ?";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, quantity);
+            statement.setInt(2, inventoryId);
+            statement.setInt(3, slotNumber);
+            statement.executeUpdate();
+        }
+    }
+
+    public void deleteSlot(int inventoryId, int slotNumber) throws SQLException {
+        String sql = "DELETE FROM item_in_inventory WHERE inventory_id = ? AND slot_number = ?";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, inventoryId);
+            statement.setInt(2, slotNumber);
+            statement.executeUpdate();
+        }
+    }
+
+    public void updateSlotEquipped(int inventoryId, InventorySlot slot) throws SQLException {
+        String sql = "UPDATE item_in_inventory SET is_equipped = ? WHERE inventory_id = ? AND slot_number = ?";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, toEquippedCode(slot));
+            statement.setInt(2, inventoryId);
+            statement.setInt(3, slot.getSlotNumber());
+            statement.executeUpdate();
+        }
+    }
+
+    public void updateUnlockedSlots(int inventoryId, int unlockedSlots) throws SQLException {
+        String sql = "UPDATE inventory SET unlocked_slots = ? WHERE inventory_id = ?";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, unlockedSlots);
+            statement.setInt(2, inventoryId);
+            statement.executeUpdate();
+        }
     }
 
     public void saveAllInventories(Collection<Inventory> inventories) throws SQLException {
@@ -179,19 +232,5 @@ public class InventoryRepository {
             case OFF_HAND -> 2;
             case TWO_HANDED -> 3;
         };
-    }
-
-    private TechnologyTier parseTechnologyTier(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        return TechnologyTier.valueOf(value.trim());
-    }
-
-    private HandType parseHandType(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        return HandType.valueOf(value.trim());
     }
 }

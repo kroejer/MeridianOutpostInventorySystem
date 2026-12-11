@@ -38,6 +38,13 @@ public class MedicalItem extends Item {
     }
 
     @Override
+    public String getStatsSummary() {
+        double dmgReduction = damageReduction != null ? damageReduction : 0.0;
+        return String.format("Health Gain: +%d | Energy Gain: +%d | Damage Reduction: %.2f",
+                healthGain != null ? healthGain : 0, energyGain != null ? energyGain : 0, dmgReduction);
+    }
+
+    @Override
     public String toString() {
         return super.toString() +
                 ", Health Gain: " + healthGain +

@@ -18,6 +18,16 @@ public class ProtectiveEquipmentItem extends Item {
         this.techTier = techTier;
     }
 
+    @Override
+    public boolean isEquipable() {
+        return true;
+    }
+
+    @Override
+    public boolean isBodyEquipment() {
+        return true;
+    }
+
     public Integer getDefense() {
         return defense;
     }
@@ -52,6 +62,15 @@ public class ProtectiveEquipmentItem extends Item {
 
     public void setOxygenTankCapacity(Double oxygenTankCapacity) {
         this.oxygenTankCapacity = oxygenTankCapacity;
+    }
+
+    @Override
+    public String getStatsSummary() {
+        String tier = techTier != null ? techTier.getDisplayName() : "-";
+        double o2 = oxygenTankCapacity != null ? oxygenTankCapacity : 0.0;
+        return String.format("Slot: Body | Tier: %s | Defense: %d | Heat Res: %d | Cold Res: %d | O2 Tank: %.2f",
+                tier, defense != null ? defense : 0, heatResistance != null ? heatResistance : 0,
+                coldResistance != null ? coldResistance : 0, o2);
     }
 
     @Override

@@ -59,6 +59,12 @@ public class Inventory {
                 .toList();
     }
 
+    public List<InventorySlot> getEquipableSlots() {
+        return slots.stream()
+                .filter(slot -> slot.getItem().isEquipable() && !slot.isEquipped())
+                .toList();
+    }
+
     public void setUnlockedSlots(int unlockedSlots) {
         if (unlockedSlots < MIN_UNLOCKED_SLOTS || unlockedSlots > MAX_UNLOCKED_SLOTS) {
             throw new IllegalArgumentException("Max slots skal være mellem " + MIN_UNLOCKED_SLOTS + " og " + MAX_UNLOCKED_SLOTS + ".");
@@ -185,6 +191,16 @@ public class Inventory {
         }
         if (slot.isEquipped()) {
             return item.getName() + " is already equipped.";
+        }
+
+        if (item.isBodyEquipment()) {
+            for (InventorySlot existingSlot : slots) {
+                if (existingSlot.isEquipped() && existingSlot.getItem().isBodyEquipment()) {
+                    return "You are already wearing protective equipment (" + existingSlot.getItem().getName() + ").";
+                }
+            }
+            slot.setEquipped(true);
+            return item.getName() + " is now equipped on Body";
         }
 
         boolean mainHandOccupied = false;

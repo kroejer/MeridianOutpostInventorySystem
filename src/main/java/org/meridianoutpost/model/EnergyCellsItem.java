@@ -28,6 +28,13 @@ public class EnergyCellsItem extends Item {
     }
 
     @Override
+    public String getStatsSummary() {
+        String cellType = energyCellType != null ? energyCellType : "-";
+        double capacity = energyCapacity != null ? energyCapacity : 0.0;
+        return String.format("Cell Type: %s | Energy Capacity: %.2f", cellType, capacity);
+    }
+
+    @Override
     public String toString() {
         return super.toString() +
                 ", Energy Capacity: " + energyCapacity +
