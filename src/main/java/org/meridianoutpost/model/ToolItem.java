@@ -35,6 +35,13 @@ public class ToolItem extends Item {
     }
 
     @Override
+    public String getStatsSummary() {
+        String hand = handType != null ? handType.getDisplayName() : "-";
+        String tier = technologyTier != null ? technologyTier.getDisplayName() : "-";
+        return String.format("Hand: %s | Tier: %s | Durability: %d", hand, tier, durability);
+    }
+
+    @Override
     public String toString() {
         return super.toString() +
                 ", Durability: " + durability +

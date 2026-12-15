@@ -24,6 +24,13 @@ public class SpecialTechItem extends Item {
     }
 
     @Override
+    public String getStatsSummary() {
+        String tier = techTier != null ? techTier.getDisplayName() : "-";
+        return String.format("Tier: %s | Research Points Required: %d",
+                tier, researchPointsRequired != null ? researchPointsRequired : 0);
+    }
+
+    @Override
     public String toString() {
         return super.toString() +
                 ", Technology Tier: " + techTier +

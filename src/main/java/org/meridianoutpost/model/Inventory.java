@@ -59,6 +59,12 @@ public class Inventory {
                 .toList();
     }
 
+    public List<InventorySlot> getEquipableSlots() {
+        return slots.stream()
+                .filter(slot -> slot.getItem().isEquipable() && !slot.isEquipped())
+                .toList();
+    }
+
     public void setUnlockedSlots(int unlockedSlots) {
         if (unlockedSlots < MIN_UNLOCKED_SLOTS || unlockedSlots > MAX_UNLOCKED_SLOTS) {
             throw new IllegalArgumentException("Max slots skal være mellem " + MIN_UNLOCKED_SLOTS + " og " + MAX_UNLOCKED_SLOTS + ".");
@@ -67,17 +73,13 @@ public class Inventory {
     }
 
     public void addAvailableSlots(int additionalSlots) {
-        unlockedSlots = getUnlockedSlotsAfterIncrease(additionalSlots);
-    }
-
-    public int getUnlockedSlotsAfterIncrease(int additionalSlots) {
         if (additionalSlots <= 0) {
             throw new IllegalArgumentException("Additional slots must be greater than 0.");
         }
         if (unlockedSlots + additionalSlots > MAX_UNLOCKED_SLOTS) {
             throw new IllegalArgumentException("Inventory slots must not exceed " + MAX_UNLOCKED_SLOTS + ".");
         }
-        return unlockedSlots + additionalSlots;
+        this.unlockedSlots += additionalSlots;
     }
 
     public int getUsedSlots() {
@@ -92,12 +94,11 @@ public class Inventory {
             }
         }
 
-        for (int slotNumber = 1; slotNumber <= unlockedSlots; slotNumber++) {
-            if (!usedSlots.contains(slotNumber)) {
-                return slotNumber;
-            }
+        int slotNumber = 1;
+        while (usedSlots.contains(slotNumber)) {
+            slotNumber++;
         }
-        throw new IllegalStateException("Ingen ledige slots i inventory.");
+        return slotNumber;
     }
 
     public InventorySlot getSlotByNumber(int slotNumber) {
@@ -139,32 +140,17 @@ public class Inventory {
     }
 
     public void addSlot(InventorySlot slot) {
-        validateSlot(slot);
-        slots.add(slot);
-        sortSlots();
-    }
-
-    public void validateSlot(InventorySlot slot) {
         if (slot == null) {
             throw new IllegalArgumentException("Slot må ikke være null.");
         }
         if (getUsedSlots() >= unlockedSlots) {
             throw new IllegalStateException("Din inventory er fuld (max " + unlockedSlots + " slots).");
         }
-        if (slot.getQuantity() > slot.getItem().getMaxStackable()) {
-            throw new IllegalArgumentException("Quantity exceeds stackable limit for item: "
-                    + slot.getItem().getName());
-        }
-        if (slot.getSlotNumber() != null
-                && (slot.getSlotNumber() < 1 || slot.getSlotNumber() > unlockedSlots)) {
-            throw new IllegalArgumentException("Slot number must be between 1 and " + unlockedSlots + ".");
-        }
-        if (slot.getSlotNumber() != null && getSlotByNumber(slot.getSlotNumber()) != null) {
-            throw new IllegalArgumentException("Slot " + slot.getSlotNumber() + " is already occupied.");
-        }
         if (getCurrentWeight() + slot.getTotalSlotWeight() > maxWeight) {
             throw new IllegalArgumentException("Din inventory må ikke veje over " + maxWeight + " kg!");
         }
+        slots.add(slot);
+        sortSlots();
     }
 
     public boolean removeSlot(InventorySlot slot) {
@@ -172,20 +158,14 @@ public class Inventory {
     }
 
     public void removeItem(int slotNumber) {
-        InventorySlot slot = validateRemoveItem(slotNumber, getQuantityFromSlot(slotNumber));
+        InventorySlot slot = getSlotByNumber(slotNumber);
+        if (slot == null) {
+            throw new IllegalArgumentException("No item found in slot " + slotNumber + ".");
+        }
         slots.remove(slot);
     }
 
     public void removeItem(int slotNumber, int removeAmount) {
-        InventorySlot slot = validateRemoveItem(slotNumber, removeAmount);
-        if (removeAmount == slot.getQuantity()) {
-            slots.remove(slot);
-        } else {
-            slot.setQuantity(slot.getQuantity() - removeAmount);
-        }
-    }
-
-    public InventorySlot validateRemoveItem(int slotNumber, int removeAmount) {
         InventorySlot slot = getSlotByNumber(slotNumber);
         if (slot == null) {
             throw new IllegalArgumentException("No item found in slot " + slotNumber + ".");
@@ -193,7 +173,11 @@ public class Inventory {
         if (removeAmount <= 0 || removeAmount > slot.getQuantity()) {
             throw new IllegalArgumentException("Remove amount must be between 1 and " + slot.getQuantity() + ".");
         }
-        return slot;
+        if (removeAmount == slot.getQuantity()) {
+            slots.remove(slot);
+        } else {
+            slot.setQuantity(slot.getQuantity() - removeAmount);
+        }
     }
 
     public String equipItem(int slotNumber) {
@@ -208,9 +192,15 @@ public class Inventory {
         if (slot.isEquipped()) {
             return item.getName() + " is already equipped.";
         }
-        if (item instanceof ProtectiveEquipmentItem) {
+
+        if (item.isBodyEquipment()) {
+            for (InventorySlot existingSlot : slots) {
+                if (existingSlot.isEquipped() && existingSlot.getItem().isBodyEquipment()) {
+                    return "You are already wearing protective equipment (" + existingSlot.getItem().getName() + ").";
+                }
+            }
             slot.setEquipped(true);
-            return item.getName() + " is now equipped.";
+            return item.getName() + " is now equipped on Body";
         }
 
         boolean mainHandOccupied = false;
@@ -254,9 +244,6 @@ public class Inventory {
             return slot.getItem().getName() + " is not currently equipped.";
         }
         slot.setEquipped(false);
-        if (slot.getItem() instanceof ProtectiveEquipmentItem) {
-            return "Protective equipment " + slot.getItem().getName() + " has been unequipped.";
-        }
         return slot.getItem().getName() + " has been unequipped.";
     }
 

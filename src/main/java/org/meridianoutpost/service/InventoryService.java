@@ -16,6 +16,11 @@ public class InventoryService {
     private final Map<Integer, Item> itemsById = new LinkedHashMap<>();
     private final Map<Integer, Inventory> inventories = new LinkedHashMap<>();
 
+    @FunctionalInterface
+    private interface SqlAction {
+        void execute() throws SQLException;
+    }
+
     public InventoryService(InventoryRepository inventoryRepository) {
         this.repository = inventoryRepository;
     }
@@ -28,6 +33,23 @@ public class InventoryService {
 
         inventories.clear();
         inventories.putAll(repository.loadAllInventories(itemsById));
+    }
+
+    public void saveData() throws SQLException {
+        repository.saveAllInventories(inventories.values());
+    }
+
+    private void persistOrReload(SqlAction action) throws SQLException {
+        try {
+            action.execute();
+        } catch (SQLException e) {
+            try {
+                loadData();
+            } catch (SQLException reloadException) {
+                e.addSuppressed(reloadException);
+            }
+            throw e;
+        }
     }
 
     private Inventory getInventory(int inventoryId) {
@@ -66,37 +88,31 @@ public class InventoryService {
         return getInventory(inventoryId).getEquippedSlots();
     }
 
+    public List<InventorySlot> showEquipableItems(int inventoryId) {
+        return getInventory(inventoryId).getEquipableSlots();
+    }
+
     public void addItemToInventory(int inventoryId, Item item, int quantity) throws SQLException {
         Inventory inventory = getInventory(inventoryId);
-        int slotNumber = inventory.findLowestAvailableSlotNumber();
-        InventorySlot slot = new InventorySlot(item, quantity, slotNumber, false);
-        inventory.validateSlot(slot);
-        repository.insertInventorySlot(inventoryId, slot);
-        inventory.addSlot(slot);
+        InventorySlot addedSlot = inventory.addItem(item, quantity);
+        persistOrReload(() -> repository.insertSlot(inventoryId, addedSlot));
     }
 
     public void removeItemFromInventory(int inventoryId, int slotNumber) throws SQLException {
-        removeItemFromInventory(inventoryId, slotNumber, 1, true);
+        Inventory inventory = getInventory(inventoryId);
+        inventory.removeItem(slotNumber);
+        persistOrReload(() -> repository.deleteSlot(inventoryId, slotNumber));
     }
 
     public void removeItemFromInventory(int inventoryId, int slotNumber, int removeAmount) throws SQLException {
-        removeItemFromInventory(inventoryId, slotNumber, removeAmount, false);
-    }
-
-    private void removeItemFromInventory(int inventoryId, int slotNumber, int removeAmount,
-                                         boolean removeWholeSlot) throws SQLException {
         Inventory inventory = getInventory(inventoryId);
-        InventorySlot slot = inventory.validateRemoveItem(slotNumber, removeAmount);
-        boolean deleteSlot = removeWholeSlot || removeAmount == slot.getQuantity();
-        if (deleteSlot) {
-            repository.deleteInventorySlot(inventoryId, slotNumber);
+        inventory.removeItem(slotNumber, removeAmount);
+        InventorySlot remainingSlot = inventory.getSlotByNumber(slotNumber);
+        if (remainingSlot == null) {
+            persistOrReload(() -> repository.deleteSlot(inventoryId, slotNumber));
         } else {
-            repository.updateInventorySlotQuantity(inventoryId, slotNumber, slot.getQuantity() - removeAmount);
-        }
-        if (deleteSlot) {
-            inventory.removeItem(slotNumber);
-        } else {
-            inventory.removeItem(slotNumber, removeAmount);
+            int newQuantity = remainingSlot.getQuantity();
+            persistOrReload(() -> repository.updateSlotQuantity(inventoryId, slotNumber, newQuantity));
         }
     }
 
@@ -107,19 +123,10 @@ public class InventoryService {
     public String equipItem(int inventoryId, int slotNumber) throws SQLException {
         Inventory inventory = getInventory(inventoryId);
         InventorySlot slot = inventory.getSlotByNumber(slotNumber);
-        if (slot == null) {
-            throw new IllegalArgumentException("No item found in slot " + slotNumber + ".");
-        }
-        boolean wasEquipped = slot.isEquipped();
+        boolean wasEquipped = slot != null && slot.isEquipped();
         String result = inventory.equipItem(slotNumber);
-        if (wasEquipped || !slot.isEquipped()) {
-            return result;
-        }
-        try {
-            repository.updateInventorySlotEquipped(inventoryId, slotNumber, true);
-        } catch (SQLException e) {
-            slot.setEquipped(false);
-            throw e;
+        if (slot != null && slot.isEquipped() != wasEquipped) {
+            persistOrReload(() -> repository.updateSlotEquipped(inventoryId, slot));
         }
         return result;
     }
@@ -127,19 +134,10 @@ public class InventoryService {
     public String unequipItem(int inventoryId, int slotNumber) throws SQLException {
         Inventory inventory = getInventory(inventoryId);
         InventorySlot slot = inventory.getSlotByNumber(slotNumber);
-        if (slot == null) {
-            throw new IllegalArgumentException("No item found in slot " + slotNumber + ".");
-        }
-        boolean wasEquipped = slot.isEquipped();
+        boolean wasEquipped = slot != null && slot.isEquipped();
         String result = inventory.unequipItem(slotNumber);
-        if (!wasEquipped || slot.isEquipped()) {
-            return result;
-        }
-        try {
-            repository.updateInventorySlotEquipped(inventoryId, slotNumber, false);
-        } catch (SQLException e) {
-            slot.setEquipped(true);
-            throw e;
+        if (slot != null && slot.isEquipped() != wasEquipped) {
+            persistOrReload(() -> repository.updateSlotEquipped(inventoryId, slot));
         }
         return result;
     }
@@ -152,14 +150,18 @@ public class InventoryService {
         return getInventory(inventoryId).getCurrentWeight();
     }
 
+    public double readMaxWeight(int inventoryId) {
+        return getInventory(inventoryId).getMaxWeight();
+    }
+
     public int readLowestAvailableSlotNumber(int inventoryId) {
         return getInventory(inventoryId).findLowestAvailableSlotNumber();
     }
 
     public void addAvailableSlots(int inventoryId, int additionalSlots) throws SQLException {
         Inventory inventory = getInventory(inventoryId);
-        int updatedSlotCount = inventory.getUnlockedSlotsAfterIncrease(additionalSlots);
-        repository.updateUnlockedSlots(inventoryId, inventory.getUnlockedSlots(), updatedSlotCount);
         inventory.addAvailableSlots(additionalSlots);
+        int updatedUnlockedSlots = inventory.getUnlockedSlots();
+        persistOrReload(() -> repository.updateUnlockedSlots(inventoryId, updatedUnlockedSlots));
     }
 }

@@ -70,6 +70,21 @@ public abstract class Item {
         return getHandType() != null;
     }
 
+    public boolean isBodyEquipment() {
+        return false;
+    }
+
+    public String getEquipSlotLabel() {
+        if (isBodyEquipment()) {
+            return "Body";
+        }
+        return getHandType() != null ? getHandType().getDisplayName() : "";
+    }
+
+    public String getStatsSummary() {
+        return "";
+    }
+
     public void setName(String name) {
         this.name = name;
     }

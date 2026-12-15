@@ -41,6 +41,14 @@ public class WeaponItem extends Item {
     }
 
     @Override
+    public String getStatsSummary() {
+        String hand = handType != null ? handType.getDisplayName() : "-";
+        String tier = techTier != null ? techTier.getDisplayName() : "-";
+        return String.format("Hand: %s | Tier: %s | Damage: %d | Energy Cells Capacity: %d",
+                hand, tier, damage != null ? damage : 0, energyCellsCapacity != null ? energyCellsCapacity : 0);
+    }
+
+    @Override
     public String toString() {
         return super.toString() +
                 ", Hand Type: " + handType +
