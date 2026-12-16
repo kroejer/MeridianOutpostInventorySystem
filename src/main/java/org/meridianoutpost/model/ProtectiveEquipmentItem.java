@@ -1,5 +1,6 @@
 package org.meridianoutpost.model;
 
+// Repræsenterer beskyttelsesudstyr (kropsudstyr) med forsvar, modstand og iltkapacitet.
 public class ProtectiveEquipmentItem extends Item {
     private Integer defense;
     private Integer heatResistance;
@@ -18,6 +19,7 @@ public class ProtectiveEquipmentItem extends Item {
         this.techTier = techTier;
     }
 
+    // Beskyttelsesudstyr kan altid udstyres på kroppen (uafhængigt af HandType)
     @Override
     public boolean isEquipable() {
         return true;
@@ -64,6 +66,7 @@ public class ProtectiveEquipmentItem extends Item {
         this.oxygenTankCapacity = oxygenTankCapacity;
     }
 
+    // Formaterer forsvar, temperaturmodstand, ilttank og teknologiniveau til visning i CLI
     @Override
     public String getStatsSummary() {
         String tier = techTier != null ? techTier.getDisplayName() : "-";

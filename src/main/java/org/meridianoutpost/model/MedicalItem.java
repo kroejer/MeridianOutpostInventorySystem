@@ -1,5 +1,6 @@
 package org.meridianoutpost.model;
 
+// Repræsenterer medicinske forsyninger med helbreds- og energibonus samt skadereduktion.
 public class MedicalItem extends Item {
     private Integer healthGain;
     private Integer energyGain;
@@ -37,6 +38,7 @@ public class MedicalItem extends Item {
         this.damageReduction = damageReduction;
     }
 
+    // Formaterer medicinske effekter til visning i CLI
     @Override
     public String getStatsSummary() {
         double dmgReduction = damageReduction != null ? damageReduction : 0.0;

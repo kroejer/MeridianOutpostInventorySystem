@@ -1,5 +1,6 @@
 package org.meridianoutpost.model;
 
+// Angiver teknologiniveauet (Tier 1-5) for avancerede items og udstyr.
 public enum TechnologyTier {
     TIER1("Tier 1"),
     TIER2("Tier 2"),

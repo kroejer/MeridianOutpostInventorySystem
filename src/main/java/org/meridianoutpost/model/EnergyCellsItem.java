@@ -1,5 +1,6 @@
 package org.meridianoutpost.model;
 
+// Repræsenterer energiceller og batterier med energikapacitet og celletype.
 public class EnergyCellsItem extends Item {
     private Double energyCapacity;
     private String energyCellType;
@@ -27,6 +28,7 @@ public class EnergyCellsItem extends Item {
         this.energyCellType = energyCellType;
     }
 
+    // Formaterer energicellens type og kapacitet til visning i CLI
     @Override
     public String getStatsSummary() {
         String cellType = energyCellType != null ? energyCellType : "-";

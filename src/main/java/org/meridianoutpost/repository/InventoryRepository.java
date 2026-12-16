@@ -14,8 +14,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+// Repository-lag der står for al databasekommunikation og mapping til modelobjekter.
 public class InventoryRepository {
 
+    // Henter alle items fra databasen og opretter den rigtige subklasse ud fra item_type
     public List<Item> loadAllItems() throws SQLException {
         List<Item> items = new ArrayList<>();
         String sql = "SELECT * FROM items ORDER BY item_id ASC";
@@ -35,11 +37,13 @@ public class InventoryRepository {
                 double value = rs.getDouble("value");
                 double weight = rs.getDouble("weight");
                 int maxStackable = rs.getInt("max_stackable");
+                // Konverter tekstværdier fra databasen til enums, hvis de findes
                 String handTypeStr = rs.getString("hand_type");
                 HandType handType = (handTypeStr != null && !handTypeStr.isBlank()) ? HandType.valueOf(handTypeStr.trim()) : null;
                 String technologyTierStr = rs.getString("technology_tier");
                 TechnologyTier technologyTier = (technologyTierStr != null && !technologyTierStr.isBlank()) ? TechnologyTier.valueOf(technologyTierStr.trim()) : null;
 
+                // Opret den konkrete Item-subklasse afhængigt af varetypen
                 switch (itemTypeStr) {
                     case "MEDICALSUPPLIES" -> {
                         Integer healthGain = rs.getInt("health_gain");
@@ -84,6 +88,7 @@ public class InventoryRepository {
         return items;
     }
 
+    // Henter alle inventories og tilhørende slots fra databasen og kobler dem med indlæste items
     public Map<Integer, Inventory> loadAllInventories(Map<Integer, Item> itemsById) throws SQLException {
         Map<Integer, List<InventorySlot>> slotsByInventoryId = new HashMap<>();
         Map<Integer, Inventory> inventories = new LinkedHashMap<>();
@@ -92,6 +97,7 @@ public class InventoryRepository {
         String inventorySql = "SELECT inventory_id, max_weight, unlocked_slots FROM inventory ORDER BY inventory_id ASC";
 
         try (Connection connection = DatabaseConnection.getConnection()) {
+            // 1. Indlæs først alle slots og gruppér dem efter inventory_id
             try (PreparedStatement statement = connection.prepareStatement(slotsSql);
                  ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
@@ -110,6 +116,7 @@ public class InventoryRepository {
                 }
             }
 
+            // 2. Indlæs derefter selve inventories og tilknyt deres slots
             try (PreparedStatement statement = connection.prepareStatement(inventorySql);
                  ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
@@ -125,6 +132,7 @@ public class InventoryRepository {
         return inventories;
     }
 
+    // Indsætter et nyt slot i et inventory i databasen
     public void insertSlot(int inventoryId, InventorySlot slot) throws SQLException {
         String sql = "INSERT INTO item_in_inventory (inventory_id, item_id, quantity, slot_number, is_equipped) VALUES (?, ?, ?, ?, ?)";
         try (Connection connection = DatabaseConnection.getConnection();
@@ -138,6 +146,7 @@ public class InventoryRepository {
         }
     }
 
+    // Opdaterer antallet (quantity) på et eksisterende slot i databasen
     public void updateSlotQuantity(int inventoryId, int slotNumber, int quantity) throws SQLException {
         String sql = "UPDATE item_in_inventory SET quantity = ? WHERE inventory_id = ? AND slot_number = ?";
         try (Connection connection = DatabaseConnection.getConnection();
@@ -149,6 +158,7 @@ public class InventoryRepository {
         }
     }
 
+    // Sletter et slot fra et inventory i databasen
     public void deleteSlot(int inventoryId, int slotNumber) throws SQLException {
         String sql = "DELETE FROM item_in_inventory WHERE inventory_id = ? AND slot_number = ?";
         try (Connection connection = DatabaseConnection.getConnection();
@@ -159,6 +169,7 @@ public class InventoryRepository {
         }
     }
 
+    // Opdaterer om et item i et slot er udstyret i databasen
     public void updateSlotEquipped(int inventoryId, InventorySlot slot) throws SQLException {
         String sql = "UPDATE item_in_inventory SET is_equipped = ? WHERE inventory_id = ? AND slot_number = ?";
         try (Connection connection = DatabaseConnection.getConnection();
@@ -170,6 +181,7 @@ public class InventoryRepository {
         }
     }
 
+    // Opdaterer antallet af oplåste slots på et inventory i databasen
     public void updateUnlockedSlots(int inventoryId, int unlockedSlots) throws SQLException {
         String sql = "UPDATE inventory SET unlocked_slots = ? WHERE inventory_id = ?";
         try (Connection connection = DatabaseConnection.getConnection();
@@ -180,12 +192,14 @@ public class InventoryRepository {
         }
     }
 
+    // Gemmer samtlige inventories og deres slots samlet i én transaktion
     public void saveAllInventories(Collection<Inventory> inventories) throws SQLException {
         String updateInventorySql = "UPDATE inventory SET max_weight = ?, unlocked_slots = ? WHERE inventory_id = ?";
         String deleteSlotsSql = "DELETE FROM item_in_inventory WHERE inventory_id = ?";
         String insertSlotSql = "INSERT INTO item_in_inventory (inventory_id, item_id, quantity, slot_number, is_equipped) VALUES (?, ?, ?, ?, ?)";
 
         try (Connection connection = DatabaseConnection.getConnection()) {
+            // Slå auto-commit fra så alt enten gemmes samlet eller rulles tilbage ved fejl
             connection.setAutoCommit(false);
             try (PreparedStatement updateInventoryStmt = connection.prepareStatement(updateInventorySql);
                  PreparedStatement deleteSlotsStmt = connection.prepareStatement(deleteSlotsSql);
@@ -197,6 +211,7 @@ public class InventoryRepository {
                     updateInventoryStmt.setInt(3, inventory.getId());
                     updateInventoryStmt.executeUpdate();
 
+                    // Erstat alle eksisterende slots for dette inventory med den aktuelle tilstand
                     deleteSlotsStmt.setInt(1, inventory.getId());
                     deleteSlotsStmt.executeUpdate();
 
@@ -219,6 +234,7 @@ public class InventoryRepository {
         }
     }
 
+    // Konverterer udstyrsstatus og håndtype til databasens talkode (0 = ikke udstyret, 1-3 = udstyrsplads)
     private int toEquippedCode(InventorySlot slot) {
         if (!slot.isEquipped()) {
             return 0;

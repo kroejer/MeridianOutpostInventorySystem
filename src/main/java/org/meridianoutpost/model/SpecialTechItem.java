@@ -1,5 +1,6 @@
 package org.meridianoutpost.model;
 
+// Repræsenterer specialteknologi med teknologiniveau og krav til forskningspoint.
 public class SpecialTechItem extends Item {
     private final TechnologyTier techTier;
     private Integer researchPointsRequired;
@@ -23,6 +24,7 @@ public class SpecialTechItem extends Item {
         this.researchPointsRequired = researchPointsRequired;
     }
 
+    // Formaterer teknologiniveau og krævede forskningspoint til visning i CLI
     @Override
     public String getStatsSummary() {
         String tier = techTier != null ? techTier.getDisplayName() : "-";

@@ -1,5 +1,6 @@
 package org.meridianoutpost.model;
 
+// Repræsenterer håndholdt værktøj med holdbarhed, håndtype og teknologiniveau.
 public class ToolItem extends Item {
     private int durability;
     private HandType handType;
@@ -34,6 +35,7 @@ public class ToolItem extends Item {
         this.handType = handType;
     }
 
+    // Formaterer håndtype, teknologiniveau og holdbarhed til visning i CLI
     @Override
     public String getStatsSummary() {
         String hand = handType != null ? handType.getDisplayName() : "-";

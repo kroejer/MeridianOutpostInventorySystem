@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+// Repræsenterer et inventory med regler for vægtgrænse, oplåste slots og udstyr.
 public class Inventory {
     private static final int MIN_UNLOCKED_SLOTS = 40;
     private static final int MAX_UNLOCKED_SLOTS = 160;
@@ -15,12 +16,13 @@ public class Inventory {
     private int unlockedSlots;
     private final List<InventorySlot> slots;
 
+    // Opretter et inventory, validerer vægt- og slot-grænser og sorterer eksisterende slots
     public Inventory(Integer id, Double maxWeight, int unlockedSlots, List<InventorySlot> slots) {
         if (maxWeight == null || maxWeight <= 0) {
-            throw new IllegalArgumentException("Max vægt skal være større end 0.");
+            throw new IllegalArgumentException("Max weight must be greater than 0.");
         }
         if (unlockedSlots <= 0) {
-            throw new IllegalArgumentException("Max slots skal være større end 0.");
+            throw new IllegalArgumentException("Unlocked slots must be greater than 0.");
         }
         this.id = id;
         this.maxWeight = maxWeight;
@@ -33,6 +35,7 @@ public class Inventory {
         return id;
     }
 
+    // Beregner den samlede vægt af alle items i inventory
     public Double getCurrentWeight() {
         double totalWeight = 0.0;
         for (InventorySlot slot : slots) {
@@ -53,25 +56,29 @@ public class Inventory {
         return slots;
     }
 
+    // Returnerer alle slots, som i øjeblikket er udstyret
     public List<InventorySlot> getEquippedSlots() {
         return slots.stream()
                 .filter(InventorySlot::isEquipped)
                 .toList();
     }
 
+    // Returnerer alle slots med items, der kan udstyres og endnu ikke er udstyret
     public List<InventorySlot> getEquipableSlots() {
         return slots.stream()
                 .filter(slot -> slot.getItem().isEquipable() && !slot.isEquipped())
                 .toList();
     }
 
+    // Sætter antal oplåste slots inden for det tilladte interval (40-160)
     public void setUnlockedSlots(int unlockedSlots) {
         if (unlockedSlots < MIN_UNLOCKED_SLOTS || unlockedSlots > MAX_UNLOCKED_SLOTS) {
-            throw new IllegalArgumentException("Max slots skal være mellem " + MIN_UNLOCKED_SLOTS + " og " + MAX_UNLOCKED_SLOTS + ".");
+            throw new IllegalArgumentException("Unlocked slots must be between " + MIN_UNLOCKED_SLOTS + " and " + MAX_UNLOCKED_SLOTS + ".");
         }
         this.unlockedSlots = unlockedSlots;
     }
 
+    // Låser ekstra slots op, så længe den øvre grænse (MAX_UNLOCKED_SLOTS) ikke overskrides
     public void addAvailableSlots(int additionalSlots) {
         if (additionalSlots <= 0) {
             throw new IllegalArgumentException("Additional slots must be greater than 0.");
@@ -86,6 +93,7 @@ public class Inventory {
         return slots.size();
     }
 
+    // Finder det laveste ledige slotnummer fra 1 og opefter (genbruger huller efter fjernede items)
     public int findLowestAvailableSlotNumber() {
         Set<Integer> usedSlots = new HashSet<>();
         for (InventorySlot slot : slots) {
@@ -101,6 +109,7 @@ public class Inventory {
         return slotNumber;
     }
 
+    // Finder et slot ud fra slotnummer, eller returnerer null hvis slottet er tomt
     public InventorySlot getSlotByNumber(int slotNumber) {
         for (InventorySlot slot : slots) {
             if (Integer.valueOf(slotNumber).equals(slot.getSlotNumber())) {
@@ -115,9 +124,10 @@ public class Inventory {
         return slot != null ? slot.getQuantity() : 0;
     }
 
+    // Validerer antal, stack-grænse, vægt og ledige slots og placerer item i laveste ledige slot
     public InventorySlot addItem(Item item, int quantity) {
         if (item == null) {
-            throw new IllegalArgumentException("Item må ikke være null.");
+            throw new IllegalArgumentException("Item must not be null.");
         }
         if (quantity <= 0) {
             throw new IllegalArgumentException("Quantity must be greater than 0.");
@@ -139,15 +149,16 @@ public class Inventory {
         return newSlot;
     }
 
+    // Tilføjer et allerede oprettet slot, hvis der er plads og vægtkapacitet nok
     public void addSlot(InventorySlot slot) {
         if (slot == null) {
-            throw new IllegalArgumentException("Slot må ikke være null.");
+            throw new IllegalArgumentException("Slot must not be null.");
         }
         if (getUsedSlots() >= unlockedSlots) {
-            throw new IllegalStateException("Din inventory er fuld (max " + unlockedSlots + " slots).");
+            throw new IllegalStateException("Your inventory is full (max " + unlockedSlots + " slots).");
         }
         if (getCurrentWeight() + slot.getTotalSlotWeight() > maxWeight) {
-            throw new IllegalArgumentException("Din inventory må ikke veje over " + maxWeight + " kg!");
+            throw new IllegalArgumentException("Your inventory weight must not exceed " + maxWeight + " kg.");
         }
         slots.add(slot);
         sortSlots();
@@ -157,6 +168,7 @@ public class Inventory {
         return slots.remove(slot);
     }
 
+    // Fjerner hele slottet på det angivne slotnummer
     public void removeItem(int slotNumber) {
         InventorySlot slot = getSlotByNumber(slotNumber);
         if (slot == null) {
@@ -165,6 +177,7 @@ public class Inventory {
         slots.remove(slot);
     }
 
+    // Fjerner et bestemt antal fra et slot; fjerner hele slottet, hvis hele stakken tømmes
     public void removeItem(int slotNumber, int removeAmount) {
         InventorySlot slot = getSlotByNumber(slotNumber);
         if (slot == null) {
@@ -180,6 +193,7 @@ public class Inventory {
         }
     }
 
+    // Udstyrer et item ud fra reglerne for kropsudstyr samt main hand, off hand og two-handed
     public String equipItem(int slotNumber) {
         InventorySlot slot = getSlotByNumber(slotNumber);
         if (slot == null) {
@@ -193,6 +207,7 @@ public class Inventory {
             return item.getName() + " is already equipped.";
         }
 
+        // Der må kun være ét stykke beskyttelsesudstyr (kropsudstyr) udstyret ad gangen
         if (item.isBodyEquipment()) {
             for (InventorySlot existingSlot : slots) {
                 if (existingSlot.isEquipped() && existingSlot.getItem().isBodyEquipment()) {
@@ -203,6 +218,7 @@ public class Inventory {
             return item.getName() + " is now equipped on Body";
         }
 
+        // Tjek hvilke håndpladser der allerede er optaget af udstyrede items
         boolean mainHandOccupied = false;
         boolean offHandOccupied = false;
         boolean twoHandedOccupied = false;
@@ -216,6 +232,7 @@ public class Inventory {
             }
         }
 
+        // Et tohånds-item blokerer begge hænder
         if (twoHandedOccupied) {
             return "You are already equipped with a two-handed item.";
         }
@@ -235,6 +252,7 @@ public class Inventory {
         }
     }
 
+    // Afudstyrer itemet i det angivne slot, hvis det er udstyret
     public String unequipItem(int slotNumber) {
         InventorySlot slot = getSlotByNumber(slotNumber);
         if (slot == null) {
@@ -247,6 +265,7 @@ public class Inventory {
         return slot.getItem().getName() + " has been unequipped.";
     }
 
+    // Sorterer slots stigende efter slotnummer med null-værdier til sidst
     private void sortSlots() {
         slots.sort(Comparator.comparing(InventorySlot::getSlotNumber, Comparator.nullsLast(Integer::compareTo)));
     }

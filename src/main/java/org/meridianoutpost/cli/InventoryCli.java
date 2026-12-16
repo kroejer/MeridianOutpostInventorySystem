@@ -12,7 +12,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
+// Konsolbaseret brugerflade (CLI) der håndterer menuer, brugerinput og formateret udskrift.
 public class InventoryCli {
+    // Fast bredde og skillelinjer til ensartet konsol-layout
     private static final int LINE_WIDTH = 92;
     private static final String DOUBLE_LINE = "=".repeat(LINE_WIDTH);
     private static final String SINGLE_LINE = "-".repeat(LINE_WIDTH);
@@ -25,6 +27,7 @@ public class InventoryCli {
         this.service = service;
     }
 
+    // Indlæser data fra databasen og kører hovedmenuen indtil brugeren afslutter
     public void run() {
         try {
             service.loadData();
@@ -58,17 +61,21 @@ public class InventoryCli {
                     default -> System.out.println("Invalid option, please try again.");
                 }
             } catch (NumberFormatException e) {
+                // Fanger ugyldigt talinput på tværs af alle menupunkter
                 System.out.println("Invalid input, please enter a number.");
             } catch (IllegalArgumentException | IllegalStateException | UnsupportedOperationException e) {
+                // Viser validerings- og forretningsfejl fra model- og servicelaget
                 System.out.println(e.getMessage());
             } catch (SQLException e) {
                 System.out.println("Database error while saving changes: " + e.getMessage());
             } catch (java.util.NoSuchElementException e) {
+                // Afslutter pænt, hvis inputstrømmen lukkes (f.eks. EOF)
                 return;
             }
         }
     }
 
+    // Viser udstyrede items for et inventory og lader brugeren afudstyre et valgt slot
     private void unequipItem() throws SQLException {
         int inventoryId = Integer.parseInt(ask("Enter inventory ID"));
         List<InventorySlot> equippedSlots = service.showEquippedItems(inventoryId);
@@ -83,6 +90,7 @@ public class InventoryCli {
         System.out.println(service.unequipItem(inventoryId, slotNumber));
     }
 
+    // Viser alle aktuelt udstyrede items for et valgt inventory
     private void showEquippedItems() {
         int inventoryId = Integer.parseInt(ask("Enter inventory ID"));
         List<InventorySlot> equippedSlots = service.showEquippedItems(inventoryId);
@@ -91,6 +99,7 @@ public class InventoryCli {
                 "No items are currently equipped.");
     }
 
+    // Viser items der kan udstyres og lader brugeren udstyre et valgt slot
     private void equipItem() throws SQLException {
         int inventoryId = Integer.parseInt(ask("Enter inventory ID"));
         List<InventorySlot> equipableSlots = service.showEquipableItems(inventoryId);
@@ -105,6 +114,7 @@ public class InventoryCli {
         System.out.println(service.equipItem(inventoryId, slotNumber));
     }
 
+    // Beder om inventory ID og antal ekstra slots, der skal låses op
     private void addAvailableSlots() throws SQLException {
         int inventoryId = Integer.parseInt(ask("Enter inventory ID"));
         int additionalSlots = Integer.parseInt(ask("Enter number of additional slots to add"));
@@ -112,6 +122,7 @@ public class InventoryCli {
         System.out.println("Added " + additionalSlots + " slots to inventory " + inventoryId);
     }
 
+    // Viser et inventory og fjerner enten hele slottet eller et valgt antal fra en stack
     private void removeItemFromInventory() throws SQLException {
         int inventoryId = Integer.parseInt(ask("Enter inventory ID"));
         showInventory(inventoryId);
@@ -123,6 +134,7 @@ public class InventoryCli {
             System.out.println("No item found in slot " + slotNumber + ".");
             return;
         }
+        // Spørg kun om antal, hvis slottet indeholder mere end ét item
         if (quantity > 1) {
             int removeAmount = Integer.parseInt(ask("Enter quantity to remove (max " + quantity + ")"));
             service.removeItemFromInventory(inventoryId, slotNumber, removeAmount);
@@ -133,6 +145,7 @@ public class InventoryCli {
         }
     }
 
+    // Viser alle items og tilføjer brugerens valgte item og antal til et inventory
     private void addItemToInventory() throws SQLException {
         showAllItems();
         if (service.getAllItems().isEmpty()) {
@@ -154,11 +167,13 @@ public class InventoryCli {
         System.out.println("Added " + quantity + "x " + item.getName() + " to inventory.");
     }
 
+    // Beder om inventory ID og udskriver det tilhørende inventory
     public void showInventory() {
         int inventoryId = Integer.parseInt(ask("Enter inventory ID"));
         showInventory(inventoryId);
     }
 
+    // Udskriver alle slots samt samlet plads- og vægtstatus for et inventory
     public void showInventory(int inventoryId) {
         List<InventorySlot> slots = service.showInventory(inventoryId);
 
@@ -182,6 +197,7 @@ public class InventoryCli {
         System.out.println(DOUBLE_LINE);
     }
 
+    // Udskriver hele varekataloget grupperet efter kategori (ItemType)
     public void showAllItems() {
         List<Item> items = service.getAllItems();
         printHeader("ALL ITEMS");
@@ -191,6 +207,7 @@ public class InventoryCli {
             return;
         }
 
+        // Gruppér items efter type i den rækkefølge de forekommer
         Map<ItemType, List<Item>> grouped = new LinkedHashMap<>();
         for (Item item : items) {
             grouped.computeIfAbsent(item.getItemType(), ignored -> new ArrayList<>()).add(item);
@@ -214,6 +231,7 @@ public class InventoryCli {
         System.out.println(DOUBLE_LINE);
     }
 
+    // Udskriver en sektion med slots og returnerer false, hvis listen er tom
     private boolean printSlotSection(String title, List<InventorySlot> slots, String emptyMessage) {
         printHeader(title);
         if (slots.isEmpty()) {
@@ -232,6 +250,7 @@ public class InventoryCli {
         return true;
     }
 
+    // Udskriver detaljer og statistikker for ét item i kataloget
     private void printItem(Item item) {
         double value = item.getValue() != null ? item.getValue() : 0.0;
         double weight = item.getWeight() != null ? item.getWeight() : 0.0;
@@ -244,6 +263,7 @@ public class InventoryCli {
         }
     }
 
+    // Udskriver detaljer for ét inventory-slot inkl. samlet vægt, værdi og udstyrsstatus
     private void printSlot(InventorySlot slot) {
         Item item = slot.getItem();
         double unitValue = item.getValue() != null ? item.getValue() : 0.0;
@@ -266,6 +286,7 @@ public class InventoryCli {
         }
     }
 
+    // Udskriver en centreret sektionsoverskrift omgivet af dobbeltlinjer
     private void printHeader(String title) {
         int padding = Math.max(0, (LINE_WIDTH - title.length()) / 2);
         System.out.println("\n" + DOUBLE_LINE);
@@ -273,6 +294,7 @@ public class InventoryCli {
         System.out.println(DOUBLE_LINE);
     }
 
+    // Viser en prompt og returnerer brugerens trimmede inputlinje
     private String ask(String prompt) {
         System.out.print(prompt + ": ");
         return input.nextLine().strip();

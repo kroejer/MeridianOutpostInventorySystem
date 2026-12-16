@@ -1,5 +1,6 @@
 package org.meridianoutpost.model;
 
+// Abstrakt superklasse for alle items i systemet med fælles egenskaber og standardadfærd.
 public abstract class Item {
     private final Integer id;
     private String name;
@@ -9,9 +10,10 @@ public abstract class Item {
     private ItemType itemType;
     private int maxStackable;
 
+    // Fuld konstruktør der validerer, at maxStackable er mindst 1
     public Item(Integer id, String name, String description, Double value, Double weight, ItemType itemType, int maxStackable) {
         if (maxStackable <= 0) {
-            throw new IllegalArgumentException("Max stackable skal være større end 0.");
+            throw new IllegalArgumentException("Max stackable must be greater than 0.");
         }
         this.id = id;
         this.name = name;
@@ -58,22 +60,27 @@ public abstract class Item {
         return maxStackable;
     }
 
+    // Returnerer true, hvis der kan ligge mere end ét af dette item i samme slot
     public boolean isStackable() {
         return maxStackable > 1;
     }
 
+    // Overskrives af subklasser der holdes i hånden (f.eks. våben og værktøj)
     public HandType getHandType() {
         return null;
     }
 
+    // Som standard kan et item udstyres, hvis det har en håndtype (overskrives f.eks. af kropsudstyr)
     public boolean isEquipable() {
         return getHandType() != null;
     }
 
+    // Overskrives til true af udstyr der bæres på kroppen
     public boolean isBodyEquipment() {
         return false;
     }
 
+    // Returnerer tekstlabel for den plads itemet udstyres på (Body eller håndtype)
     public String getEquipSlotLabel() {
         if (isBodyEquipment()) {
             return "Body";
@@ -81,6 +88,7 @@ public abstract class Item {
         return getHandType() != null ? getHandType().getDisplayName() : "";
     }
 
+    // Overskrives af subklasser for at give en samlet visning af typespecifikke stats
     public String getStatsSummary() {
         return "";
     }
@@ -107,7 +115,7 @@ public abstract class Item {
 
     public void setMaxStackable(int maxStackable) {
         if (maxStackable <= 0) {
-            throw new IllegalArgumentException("Max stackable skal være større end 0.");
+            throw new IllegalArgumentException("Max stackable must be greater than 0.");
         }
         this.maxStackable = maxStackable;
     }

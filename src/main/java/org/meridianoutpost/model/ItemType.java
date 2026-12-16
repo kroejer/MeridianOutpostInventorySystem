@@ -1,5 +1,6 @@
 package org.meridianoutpost.model;
 
+// Angiver de forskellige varekategorier med et læsbart visningsnavn.
 public enum ItemType {
     TOOL("Tool"),
     PROTECTIVEEQUIPMENT("Protective Equipment"),

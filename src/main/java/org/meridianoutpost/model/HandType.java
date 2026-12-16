@@ -1,5 +1,6 @@
 package org.meridianoutpost.model;
 
+// Angiver hvilken håndtype et håndholdt item kræver for at kunne udstyres.
 public enum HandType {
     MAIN_HAND("Main Hand"),
     OFF_HAND("Off Hand"),

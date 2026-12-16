@@ -1,5 +1,6 @@
 package org.meridianoutpost.model;
 
+// Repræsenterer håndholdte våben med skade, energicellekapacitet, håndtype og teknologiniveau.
 public class WeaponItem extends Item {
     private final HandType handType;
     private final TechnologyTier techTier;
@@ -40,6 +41,7 @@ public class WeaponItem extends Item {
         this.energyCellsCapacity = energyCellsCapacity;
     }
 
+    // Formaterer våbnets håndtype, teknologiniveau, skade og energikapacitet til visning i CLI
     @Override
     public String getStatsSummary() {
         String hand = handType != null ? handType.getDisplayName() : "-";
